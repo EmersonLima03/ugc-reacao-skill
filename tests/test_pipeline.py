@@ -132,6 +132,36 @@ class TestBrief2(Base):
             self.assertIn("nivel", err)
         self.assertEqual(self.pastas(), [])
 
+    def test_estilo_referencia(self):
+        def cartoes(rot3="WAY 3"):
+            return [
+                {"inicio": 0, "fim": 3, "papel": "abertura", "texto": "If you can't do this now, how will you do it at 70?"},
+                {"inicio": 3, "fim": 5, "papel": "abertura", "texto": MOTIVO},
+                {"inicio": 5, "fim": 8, "papel": "rotulo", "texto": "WAY 1"},
+                {"inicio": 5, "fim": 8, "papel": "instrucao", "texto": "Get up using both knees."},
+                {"inicio": 8, "fim": 11, "papel": "rotulo", "texto": "WAY 2"},
+                {"inicio": 8, "fim": 11, "papel": "instrucao", "texto": "Get up using one knee."},
+                {"inicio": 11, "fim": 14, "papel": "rotulo", "texto": rot3},
+                {"inicio": 11, "fim": 14, "papel": "instrucao", "texto": "No hands, no knees."},
+                {"inicio": 14, "fim": 20, "papel": "final", "texto": CTA},
+            ]
+        extra = ["--param", "nivel=2", "--param", "tentado=3", "--estilo-texto", "referencia"]
+        code, out, err = self.entregar(self.vert, extra=extra, textos=self.escrever(cartoes()))
+        self.assertEqual(code, 0, err + out)
+        pasta = self.pastas()[0]
+        tj = json.load(open(os.path.join(self.out, pasta, "textos.json"), encoding="utf-8"))
+        self.assertEqual({c["papel"] for c in tj}, {"abertura", "rotulo", "instrucao", "final"})
+        # rótulo errado é recusado e nada é exportado
+        code, out, err = self.entregar(self.vert, extra=extra, textos=self.escrever(cartoes("WAY 9")),
+                                       saida=tempfile.mkdtemp(dir=self.d))
+        self.assertEqual(code, 2)
+        self.assertIn("rótulos", err)
+        # texto sem papel é recusado no estilo referência
+        sem = cartoes()
+        del sem[0]["papel"]
+        self.assertEqual(self.entregar(self.vert, extra=extra, textos=self.escrever(sem),
+                                       saida=tempfile.mkdtemp(dir=self.d))[0], 2)
+
     def test_tentado_diferente_de_concluido(self):
         # concluí 2, tentei e falhei o 3: legenda diz 2, cartões vão até o 3
         t = self.textos_moves(nivel=2, tentado=3)
@@ -139,7 +169,7 @@ class TestBrief2(Base):
         self.assertEqual(code, 0, err)
         pasta = self.pastas()[0]
         self.assertIn("I got to number 2,", self.ler(pasta, "legenda.txt"))
-        self.assertIn("3. No hands, no knees", self.ler(pasta, "textos.json"))
+        self.assertIn("No hands, no knees.", self.ler(pasta, "textos.json"))
         # tentado absurdo (2 acima do concluído) e menor que o concluído são recusados
         for ten in ("1", "4"):
             self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=2", "--param", "tentado=" + ten], textos=t,

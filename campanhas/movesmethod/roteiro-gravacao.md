@@ -22,9 +22,9 @@ Pensado para quem tem alguma limitação física. **Regra acima de tudo: parar s
 |---|---|---|
 | 0–3 s | Sentado no chão, de frente, olhando para a câmera, parado | "If you can't do this now, how will you do it at 70?" |
 | 3–5 s | Parado, no mesmo lugar | "I'm practising because I sit a lot." (motivo pessoal: **só se for verdade**; pode trocar por outro motivo real com `--substituir`) |
-| 5–9 s | **Dois joelhos:** apoie os dois joelhos no chão e levante devagar | "1. Both knees" |
-| 9–13 s | **Um joelho:** apoie só um joelho e levante | "2. One knee" |
-| 13–18 s | **Sem mãos e sem joelhos:** tente levantar sem apoio nenhum | "3. No hands, no knees" |
+| 5–9 s | **Dois joelhos:** apoie os dois joelhos no chão e levante devagar | "WAY 1" + "Get up using both knees." |
+| 9–13 s | **Um joelho:** apoie só um joelho e levante | "WAY 2" + "Get up using one knee." |
+| 13–18 s | **Sem mãos e sem joelhos:** tente levantar sem apoio nenhum | "WAY 3" + "No hands, no knees." |
 | 18–22 s | De pé, parado, olhando para a câmera | "Watch the free Movesmethod training through the link in my bio." |
 
 **Como fazer com segurança:**

@@ -29,7 +29,7 @@ Em 1080x1920, use a faixa de **y = 150 a y = 1520** para conteúdo. Fora dela fi
 - **Um cartão por vez.** Os tempos não podem se sobrepor.
 - **Entrada e saída no tempo da ação:** o cartão entra quando o movimento começa e sai quando termina.
 - **Texto em inglês** (EN). A tradução (PT) fica no `pacote.md` para você conferir. Não entra no vídeo.
-- **Nome do nível ou movimento** no cartão: "Level 1: Deep squat", "1. Both knees", etc.
+- **Nome do nível ou movimento** no cartão: "Level 1: Deep squat", "WAY 1", etc.
 
 ## 4. Gancho (primeiros 2 segundos)
 

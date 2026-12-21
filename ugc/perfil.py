@@ -191,7 +191,7 @@ def cartoes_esperados(p, brief, params, substituicoes):
                 "ou troque o texto com --substituir %s=\"...\" --confirmo texto_proprio."
                 % (c["id"], re.search(r"\{([a-z_]+)\}", en).group(1), c["id"]))
         saida.append({"id": c["id"], "en": en, "pt": pt, "substituivel": bool(c.get("substituivel")),
-                      "substituido": subst, "cta": bool(c.get("cta"))})
+                      "substituido": subst, "cta": bool(c.get("cta")), "rotulo": c.get("rotulo")})
     return saida, proibidos
 
 

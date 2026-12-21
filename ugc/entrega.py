@@ -295,7 +295,7 @@ def entregar(a):
     fmt = formatos.get(fid, {})
     data = validar_data(a.data or dt.date.today().isoformat())
     versao = validar_versao(a.versao)
-    lay = T.layout(a.formato_saida or p.get("formato_saida", "9:16"), a.estilo_texto, a.tamanho_texto)
+    lay = T.layout(a.formato_saida or p.get("formato_saida", "9:16"), a.estilo_texto, a.tamanho_texto, a.fonte, a.escurecer)
     fps = int(p.get("fps", 30))
     aud = dict({"lufs": -14, "tolerancia": 1.0, "true_peak_max": -1.0, "obrigatorio": False}, **(p.get("audio") or {}))
     limite_mb = min(float(a.limite_mb), float(p.get("limite_mb", a.limite_mb))) if a.limite_mb else float(p.get("limite_mb", 60))
@@ -384,9 +384,15 @@ def entregar(a):
         avisos += aviso_txt
         if cartoes[0]["inicio"] > 0.5:
             avisos.append("O primeiro texto só entra em %.1f s; o gancho costuma funcionar melhor no começo." % cartoes[0]["inicio"])
-        seq = [c["texto"] for c in cartoes]
+        seq = [c["texto"] for c in cartoes if c.get("papel") != "rotulo"]
+        rotulos = [c["texto"] for c in cartoes if c.get("papel") == "rotulo"]
         cta = p.get("cta_final") or {}
         erros = []
+        if lay["estilo"] == "referencia" and esperados and completo:
+            alvo_r = [e["rotulo"] for e in esperados if e.get("rotulo")]
+            if [r.upper() for r in rotulos] != [r.upper() for r in alvo_r]:
+                erros.append("rótulos do topo (papel 'rotulo') precisam ser, em ordem: %s (veio: %s)"
+                             % (" > ".join(alvo_r) or "nenhum", " > ".join(rotulos) or "nenhum"))
         if esperados and completo:
             alvo = [" ".join(e["en"].split()) for e in esperados]
             if seq != alvo:
@@ -559,8 +565,8 @@ def _construir(a, p, chave, brief, fmt, fid, lay, fps, aud, limite_mb, params, s
     if leg is not None:
         v("legenda_regras_do_perfil", True, "prefixo/palavras/hashtags conferidos", critico=False)
     if cartoes:
-        v("textos_validos", True, "%d cartões: sem sobreposição, dentro do vídeo, até 2 linhas, na área segura (y %d–%d)" % (
-            len(cartoes), lay["y_min"], lay["y_max"]), critico=False)
+        v("textos_validos", True, "%d cartões: sem sobreposição na mesma zona, dentro do vídeo, %s, na área segura (y %d–%d)" % (
+            len(cartoes), "zonas do estilo referência" if lay["estilo"] == "referencia" else "até 2 linhas", lay["y_min"], lay["y_max"]), critico=False)
         if esperados and completo:
             v("cartoes_do_perfil_e_cta_exato", True, "conferidos contra o perfil", critico=False)
 
@@ -721,7 +727,7 @@ def escrever_pacote(pasta, i, sondas):
             f.write(i["legenda"] + "\n")
     if i["cartoes"]:
         with open(os.path.join(pasta, "textos.json"), "w", encoding="utf-8") as f:
-            json.dump([{k: c[k] for k in ("inicio", "fim", "texto", "y", "tamanho")} for c in i["cartoes"]],
+            json.dump([{k: c[k] for k in ("inicio", "fim", "texto", "y", "tamanho", "papel") if k in c} for c in i["cartoes"]],
                       f, ensure_ascii=False, indent=2)
     with open(os.path.join(pasta, "projeto.json"), "w", encoding="utf-8") as f:
         json.dump({"perfil": p["id"], "brief": i["chave"], "formato": i["fid"], "parametros": i["params"],

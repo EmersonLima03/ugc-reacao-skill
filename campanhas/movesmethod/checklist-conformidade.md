@@ -38,7 +38,7 @@ Usar antes de cada upload. O `pacote.md` já traz o que foi medido; **tudo aqui 
 Ordem exata dos cartões (o script recusa outra ordem ou outro texto):
 1. "If you can't do this now, how will you do it at 70?"
 2. "I'm practising because I sit a lot." — **motivo pessoal: tem de ser verdadeiro.** Outro motivo real: `--substituir motivo="..." --confirmo texto_proprio`
-3. "1. Both knees" · "2. One knee" · "3. No hands, no knees" — só até o número alcançado
+3. rótulos WAY 1 · WAY 2 · WAY 3 + "Get up using both knees." · "Get up using one knee." · "No hands, no knees." — só até o número alcançado
 4. "Watch the free Movesmethod training through the link in my bio."
 
 - [ ] Mostra as formas na ordem: dois joelhos → um joelho → sem mãos e sem joelhos

@@ -194,20 +194,23 @@
         {
           "id": "n1",
           "nivel_min": 1,
-          "en": "1. Both knees",
-          "pt": "1. Com os dois joelhos"
+          "en": "Get up using both knees.",
+          "pt": "Levante usando os dois joelhos.",
+          "rotulo": "WAY 1"
         },
         {
           "id": "n2",
           "nivel_min": 2,
-          "en": "2. One knee",
-          "pt": "2. Com um joelho"
+          "en": "Get up using one knee.",
+          "pt": "Levante usando um joelho.",
+          "rotulo": "WAY 2"
         },
         {
           "id": "n3",
           "nivel_min": 3,
-          "en": "3. No hands, no knees",
-          "pt": "3. Sem mãos e sem joelhos"
+          "en": "No hands, no knees.",
+          "pt": "Sem mãos e sem joelhos.",
+          "rotulo": "WAY 3"
         },
         {
           "id": "cta",
