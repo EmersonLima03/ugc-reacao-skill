@@ -145,6 +145,15 @@ class TestBrief2(Base):
             self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=2", "--param", "tentado=" + ten], textos=t,
                                            saida=tempfile.mkdtemp(dir=self.d))[0], 2)
 
+    def test_margem_topo_e_sem_audio(self):
+        t = self.textos_moves(nivel=3)
+        code, out, err = self.entregar(self.vert, extra=["--param", "nivel=3", "--margem-topo", "0.22", "--sem-audio"], textos=t)
+        self.assertEqual(code, 0, err)
+        self.assertIn("fundo desfocado", out)
+        self.assertIn("sem áudio", self.ler(self.pastas()[0], "pacote.md"))
+        self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=3", "--margem-topo", "0.9"], textos=t,
+                                       saida=tempfile.mkdtemp(dir=self.d))[0], 2)
+
     def test_nivel_obrigatorio_e_param_desconhecido(self):
         self.assertEqual(self.entregar(self.vert, textos=self.textos_moves(nivel=3))[0], 2)
         self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=3", "--param", "idade=40"], textos=self.textos_moves(nivel=3))[0], 2)

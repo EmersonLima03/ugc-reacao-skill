@@ -38,6 +38,8 @@ def construir():
     e.add_argument("--enquadramento", choices=("bloquear", "centro", "barras"), default="bloquear",
                    help="o que fazer se a proporção do bruto não bate (padrão: bloquear)")
     e.add_argument("--reenquadrar-x", type=float, default=0.5, help="posição do recorte no modo centro (0 a 1)")
+    e.add_argument("--margem-topo", type=float, default=0.0, help="0 a 0.3: reduz o vídeo e desfoca o topo para abrir espaço ao texto (ex.: 0.22)")
+    e.add_argument("--sem-audio", action="store_true", help="descarta o áudio do bruto (registrado no pacote)")
     e.add_argument("--musica", help="nome da música usada (nunca inventado)")
     e.add_argument("--musica-arquivo", help="arquivo de música para mixar (exige --musica e --musica-fonte)")
     e.add_argument("--musica-fonte", help="onde/qual licença (ex.: site e tipo de licença)")

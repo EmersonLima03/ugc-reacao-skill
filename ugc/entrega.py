@@ -184,7 +184,7 @@ def filtro_enquadramento(sd, lay, modo, x):
 
 # ----------------------------------------------------------------------------- grafos de filtro
 
-def grafo_video(segs, sondas, lay, modo, x, fps, filtro_texto, srt):
+def grafo_video(segs, sondas, lay, modo, x, fps, filtro_texto, srt, margem_topo=0.0):
     partes, rotulos, avisos, preenche = [], [], [], True
     for i, s in enumerate(segs):
         f, estado, av = filtro_enquadramento(sondas[s["raw"]], lay, modo, x)
@@ -192,8 +192,15 @@ def grafo_video(segs, sondas, lay, modo, x, fps, filtro_texto, srt):
             avisos.append(av)
         if estado == "barras":
             preenche = False
-        partes.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,setsar=1,fps=%s[v%d]"
-                      % (s["raw"], s["ini"], s["fim"], f, fps, i))
+        if margem_topo > 0:
+            # zoom-out com fundo desfocado: abre espaço no topo para o texto não cobrir o rosto
+            hfg = int(lay["h"] * (1 - margem_topo) / 2) * 2
+            partes.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,setsar=1,fps=%s,split[bs%d][fs%d];"
+                          "[bs%d]boxblur=40:6[bb%d];[fs%d]scale=-2:%d[ff%d];[bb%d][ff%d]overlay=(W-w)/2:H-h[v%d]"
+                          % (s["raw"], s["ini"], s["fim"], f, fps, i, i, i, i, i, hfg, i, i, i, i))
+        else:
+            partes.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,setsar=1,fps=%s[v%d]"
+                          % (s["raw"], s["ini"], s["fim"], f, fps, i))
         rotulos.append("[v%d]" % i)
     partes.append("%sconcat=n=%d:v=1:a=0[vc]" % ("".join(rotulos), len(segs)))
     cadeia = [c for c in (filtro_texto, srt) if c]
@@ -289,6 +296,8 @@ def entregar(a):
         raise ErroUsuario("--preset desconhecido: %s" % a.preset)
     if not 0 <= a.reenquadrar_x <= 1:
         raise ErroUsuario("--reenquadrar-x precisa estar entre 0 e 1.")
+    if not 0 <= a.margem_topo <= 0.3:
+        raise ErroUsuario("--margem-topo precisa estar entre 0 e 0.3.")
     if not 0 <= a.margem <= 5:
         raise ErroUsuario("--margem precisa estar entre 0 e 5 segundos.")
     if not a.raw:
@@ -336,6 +345,10 @@ def entregar(a):
     # ---- entradas
     sondas = [sonda(r) for r in a.raw]
     avisos = []
+    if a.sem_audio:
+        for sd in sondas:
+            sd["tem_audio"] = False
+        avisos.append("Áudio do bruto descartado por você (--sem-audio).")
     for r, sd in zip(a.raw, sondas):
         if sd["rotacao"]:
             avisos.append("%s: rotação de celular %d° aplicada automaticamente (%dx%d efetivo)." % (
@@ -460,8 +473,11 @@ def _construir(a, p, chave, brief, fmt, fid, lay, fps, aud, limite_mb, params, s
         srt = ("subtitles=legenda.srt:original_size=%dx%d:force_style='FontName=Arial,FontSize=%d,Bold=1,"
                "PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=3,Outline=2,Alignment=2,MarginV=%d'"
                % (lay["w"], lay["h"], 48 if lay["w"] < 1500 else 44, margem_v))
-    gv, av_enq, preenche = grafo_video(segs, sondas, lay, a.enquadramento, a.reenquadrar_x, fps, filtro_texto, srt)
+    gv, av_enq, preenche = grafo_video(segs, sondas, lay, a.enquadramento, a.reenquadrar_x, fps, filtro_texto, srt, a.margem_topo)
     avisos += av_enq
+    if a.margem_topo > 0:
+        avisos.append("Vídeo reduzido para %d%% da altura, com fundo desfocado no topo (%d%%), para o texto não cobrir o rosto. "
+                      "Confira nos quadros se o corpo continua inteiro e legível." % (round((1 - a.margem_topo) * 100), round(a.margem_topo * 100)))
     if not preenche and not p.get("permite_barras"):
         pass  # vira verificação crítica abaixo
     ga, _ = grafo_audio(segs, sondas, dur_final, a.reduzir_ruido, musica)
@@ -642,7 +658,7 @@ def escrever_pacote(pasta, i, sondas):
     else:
         w("- Sem música.")
     w("- Regra de música do perfil: %s" % (p.get("musica") or {}).get("regra", "—"))
-    w("- Áudio do bruto: %s." % ("com áudio" if i["tem_voz"] else "sem áudio"))
+    w("- Áudio do bruto: %s." % ("descartado por você (--sem-audio); vídeo final sem áudio" if i["a"].sem_audio else ("com áudio" if i["tem_voz"] else "sem áudio")))
     if i["ruido"]:
         w("- Redução de ruído aplicada (filtro afftdn, processamento de sinal): ouça o resultado.")
     w("- Uso de IA declarado: %s" % ("; ".join(i["ia"]) if i["ia"] else "nenhum (nenhuma transcrição, geração ou limpeza por IA foi usada pela skill)"))
