@@ -7,7 +7,7 @@ Este arquivo é de **estilo e de formato**. Para conteúdo, valem `ficha-brief.m
 - **9:16, 1080x1920**, 30 fps, H.264 + AAC, `yuv420p`, `faststart`.
 - **Loudness -14 LUFS** (tolerância ±1).
 - **Até 60 MB.**
-- Preparar com `scripts/preparar_entrega.py`. Ele confere e exporta.
+- Preparar com `scripts/ugc.py entregar`. Ele confere e exporta.
 
 ## 2. Área segura (onde o texto pode e não pode ficar)
 
@@ -23,9 +23,9 @@ Em 1080x1920, use a faixa de **y = 150 a y = 1520** para conteúdo. Fora dela fi
 
 ## 3. Texto na tela
 
-- **Tamanho:** 60 px no mínimo em 1080 de largura, fonte sem serifa (Arial), branca.
+- **Tamanho:** 60 px padrão em 1080 de largura, fonte sem serifa (Arial), branca. Cartões longos (o CTA) reduzem sozinhos, de 2 em 2 px, até 44 px para caber em 2 linhas; o pacote avisa.
 - **Fundo:** caixa preta semitransparente (`box=1`, `boxcolor=black@0.55`), para ler em qualquer fundo.
-- **Quebra:** automática em 26 caracteres por linha. Máximo de 2 linhas por cartão.
+- **Quebra:** automática pela largura. Máximo de 2 linhas por cartão; texto que não cabe é recusado.
 - **Um cartão por vez.** Os tempos não podem se sobrepor.
 - **Entrada e saída no tempo da ação:** o cartão entra quando o movimento começa e sai quando termina.
 - **Texto em inglês** (EN). A tradução (PT) fica no `pacote.md` para você conferir. Não entra no vídeo.
@@ -47,8 +47,8 @@ Em 1080x1920, use a faixa de **y = 150 a y = 1520** para conteúdo. Fora dela fi
 
 ## 6. Silêncio e espera
 
-- O script corta **silêncio e espera do começo e do fim** (`silencedetect`, -35 dB, mínimo 0,3 s).
-- **Esperas no meio** (ex.: pausa para respirar): cortar com a skill `cut-silences`, mantendo a respiração se o movimento precisar.
+- Cortes do começo e do fim: manuais (`--inicio/--fim`, recomendado) ou `--aparar-auto`, que só corta onde imagem parada E silêncio coincidem, com margem de 0,5 s, e avisa. Em vídeo sem fala o silêncio não prova que nada acontece: **olhe os quadros de corte**.
+- **Esperas no meio:** `ugc.py sugerir-cortes` lista candidatos; descreva os cortes em `--cortes`. A skill `cut-silences` é opcional e só vale para vídeo com fala.
 - Não cortar o movimento em si. Cortar só o tempo parado.
 
 ## 7. Final (CTA)
@@ -56,11 +56,11 @@ Em 1080x1920, use a faixa de **y = 150 a y = 1520** para conteúdo. Fora dela fi
 - Pose parada **1 a 2 s** com o texto de fechamento.
 - Texto em inglês: "Watch the free Movesmethod training through the link in my bio."
 - Brief 1 pede também: "Which level did you get to? Tell me in the comments." (é a CTA do brief, não da referência)
-- Brief 2 não pede comentário.
+- Brief 2 não pede comentário (e leva o cartão do motivo pessoal antes do primeiro movimento).
 
 ## 8. Música e áudio
 
-- **Liberada para uso comercial** (ex.: Pixabay Music). Nome anotado na nota de envio.
+- **Música opcional; sem música é válido.** Se houver: direito de uso comercial confirmado, nome e fonte registrados (`--musica`, `--musica-fonte`); a skill nunca inventa nome.
 - Nada de música popular, em alta ou de terceiros (o brief proíbe).
 - Trilha baixa e sem fala (se houver fala, ela fica no topo).
 - Sem trilha, o texto precisa estar bem sincronizado com o movimento.

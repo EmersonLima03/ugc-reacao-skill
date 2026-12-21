@@ -1,0 +1,144 @@
+{
+  "talking_head": {
+    "nome": "Talking head (falando para a câmera)",
+    "fala": "sim", "exige_audio": true,
+    "estrutura": [
+      {"cena": "Gancho", "pct": 10, "mostrar": "Rosto enquadrado, olhando para a câmera", "tela": "Frase-gancho curta", "fala": "Uma frase que diz o problema ou a promessa REAL"},
+      {"cena": "Contexto", "pct": 25, "mostrar": "Mesmo enquadramento", "tela": "Palavra-chave do que está dizendo", "fala": "Por que você se importa com isso"},
+      {"cena": "Conteúdo", "pct": 45, "mostrar": "Rosto e, se houver, o produto/tema na mão", "tela": "Pontos principais (opcional)", "fala": "O que você viu, fez ou aprendeu"},
+      {"cena": "CTA", "pct": 20, "mostrar": "Olhando para a câmera", "tela": "CTA exato do perfil", "fala": "CTA do perfil, com suas palavras só se o perfil permitir"}
+    ],
+    "cuidados": ["Gravar áudio limpo (sem vento, sem eco).", "Cortar pausas não corta o sentido: confira cada corte ouvindo.", "Legendas ajudam quem assiste sem som; confira a transcrição se usar IA e declare o uso."]
+  },
+  "sem_falar_texto_na_tela": {
+    "nome": "Sem falar: demonstração + texto na tela",
+    "fala": "nao", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Gancho em texto", "pct": 15, "mostrar": "Posição inicial, câmera parada", "tela": "Pergunta ou problema em 1 linha", "fala": "(sem fala)"},
+      {"cena": "Demonstração", "pct": 65, "mostrar": "A ação inteira, uma etapa por vez", "tela": "Nome de cada etapa na tela durante a etapa", "fala": "(sem fala)"},
+      {"cena": "CTA em texto", "pct": 20, "mostrar": "Pose final parada", "tela": "CTA exato do perfil", "fala": "(sem fala)"}
+    ],
+    "cuidados": ["Não exige falar nem inglês falado: texto na tela costuma bastar (confirme no brief).", "Texto na faixa segura, nunca sobre rosto/corpo.", "Música opcional; sem música é válido."]
+  },
+  "voiceover_broll": {
+    "nome": "Voiceover + b-roll",
+    "fala": "sim", "exige_audio": true,
+    "estrutura": [
+      {"cena": "Gancho", "pct": 12, "mostrar": "Melhor imagem do b-roll", "tela": "Frase-gancho", "fala": "Frase-gancho"},
+      {"cena": "Desenvolvimento", "pct": 68, "mostrar": "B-roll que ilustra cada frase (imagens SUAS)", "tela": "Palavras-chave", "fala": "Narração gravada separada, sem ruído"},
+      {"cena": "CTA", "pct": 20, "mostrar": "Imagem final limpa", "tela": "CTA exato do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Use só imagens suas ou com licença.", "Narração real, sua voz: não gerar voz por IA como se fosse você.", "Imagem e fala precisam combinar: não mostrar resultado que a fala não confirma."]
+  },
+  "reacao": {
+    "nome": "Reação a vídeo, produto, app ou situação",
+    "fala": "opcional", "exige_audio": false,
+    "confirmacoes": {"direitos_do_conteudo_reagido": "Tenho permissão ou uso permitido do conteúdo a que reajo."},
+    "estrutura": [
+      {"cena": "Reação inicial", "pct": 20, "mostrar": "Seu rosto + o conteúdo em tela dividida/menor", "tela": "O que está acontecendo", "fala": "Sua primeira reação real"},
+      {"cena": "Comentário", "pct": 60, "mostrar": "Pause no momento-chave e comente", "tela": "Ponto-chave", "fala": "Sua opinião honesta"},
+      {"cena": "Fechamento", "pct": 20, "mostrar": "Seu rosto", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Reação precisa ser sua e honesta, não encenada para parecer maior.", "Não use trecho de terceiros sem direito de uso."]
+  },
+  "demonstracao_produto": {
+    "nome": "Demonstração / tutorial de produto",
+    "fala": "opcional", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Problema", "pct": 15, "mostrar": "A situação sem o produto", "tela": "O problema em 1 linha", "fala": "Qual problema você tinha"},
+      {"cena": "Uso", "pct": 55, "mostrar": "O produto sendo usado, de perto, passo a passo", "tela": "Passos numerados", "fala": "O que você está fazendo"},
+      {"cena": "Resultado real", "pct": 15, "mostrar": "O que realmente aconteceu", "tela": "Resultado, sem exagero", "fala": "Seu resultado honesto"},
+      {"cena": "CTA", "pct": 15, "mostrar": "Produto + você", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Só mostre funções que o produto realmente tem.", "Alegações de saúde/estudo só com fonte confirmada pela marca."]
+  },
+  "unboxing": {
+    "nome": "Unboxing / primeiras impressões",
+    "fala": "opcional", "exige_audio": false,
+    "confirmacoes": {"divulgacao_produto_recebido": "Se o produto foi enviado/cedido pela marca, isso está declarado como a plataforma exige."},
+    "estrutura": [
+      {"cena": "Caixa fechada", "pct": 15, "mostrar": "Embalagem", "tela": "Primeira impressão em 1 linha", "fala": "O que você espera"},
+      {"cena": "Abrindo", "pct": 40, "mostrar": "Abertura sem cortes que escondam algo", "tela": "O que veio na caixa", "fala": "O que você vê"},
+      {"cena": "Primeiro uso", "pct": 30, "mostrar": "Usando pela primeira vez", "tela": "Impressão honesta", "fala": "O que achou de verdade"},
+      {"cena": "CTA", "pct": 15, "mostrar": "Produto na mão", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Impressão de primeira vez não é teste de longo prazo: não afirme durabilidade que você não testou."]
+  },
+  "review_pros_contras": {
+    "nome": "Review, prós e contras",
+    "fala": "opcional", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Veredito curto", "pct": 15, "mostrar": "Produto", "tela": "Nota/veredito honesto", "fala": "Seu veredito"},
+      {"cena": "Prós", "pct": 30, "mostrar": "Cada pró demonstrado", "tela": "Pró 1, 2, 3", "fala": "Cada pró"},
+      {"cena": "Contras", "pct": 35, "mostrar": "Cada contra demonstrado", "tela": "Contra 1, 2", "fala": "Cada contra, sem esconder"},
+      {"cena": "Para quem é", "pct": 20, "mostrar": "Produto", "tela": "CTA do perfil", "fala": "Para quem serve + CTA do perfil"}
+    ],
+    "cuidados": ["Pelo menos um contra real, se existir. Review só elogio perde credibilidade e pode enganar.", "Preço e desconto só se confirmados no dia."]
+  },
+  "antes_depois": {
+    "nome": "Antes e depois (somente se for real e permitido)",
+    "fala": "opcional", "exige_audio": false,
+    "confirmacoes": {"antes_depois_real": "O antes e o depois são reais, do período informado, sem edição que mude o resultado, e a marca/plataforma permite esse tipo de vídeo."},
+    "estrutura": [
+      {"cena": "Antes", "pct": 30, "mostrar": "Situação inicial real, com data ou período", "tela": "Quando foi (ex.: 'Semana 1')", "fala": "Como estava"},
+      {"cena": "O que foi feito", "pct": 25, "mostrar": "O processo real", "tela": "O que você fez", "fala": "O que fez"},
+      {"cena": "Depois", "pct": 30, "mostrar": "Resultado real, mesma luz e ângulo", "tela": "Quando foi + 'resultados variam'", "fala": "Como ficou"},
+      {"cena": "CTA", "pct": 15, "mostrar": "Você", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Mesma luz, ângulo e distância no antes e no depois.", "Nunca criar, retocar ou simular o resultado.", "Alegação de saúde/dinheiro só com fonte e dentro do brief."]
+  },
+  "problema_tentativa_resultado": {
+    "nome": "Problema → tentativa → resultado",
+    "fala": "opcional", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Problema", "pct": 25, "mostrar": "O problema real", "tela": "Frase do problema (verdadeira para você)", "fala": "O problema"},
+      {"cena": "Tentativa", "pct": 45, "mostrar": "Você tentando, inclusive o que não deu certo", "tela": "O que tentou", "fala": "O que tentou"},
+      {"cena": "Resultado", "pct": 20, "mostrar": "O resultado honesto", "tela": "Resultado", "fala": "Resultado"},
+      {"cena": "CTA", "pct": 10, "mostrar": "Você", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["A história precisa ser verdadeira para quem grava.", "Manter a tentativa que falhou quando o brief pede honestidade."]
+  },
+  "desafio_niveis": {
+    "nome": "Desafio/teste com níveis, contagem ou resultado honesto",
+    "fala": "opcional", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Regras", "pct": 15, "mostrar": "Posição inicial", "tela": "O desafio em 1 linha", "fala": "O desafio"},
+      {"cena": "Níveis", "pct": 65, "mostrar": "Cada nível, na ordem, até onde falhar", "tela": "Nome do nível durante o nível", "fala": "(opcional)"},
+      {"cena": "Resultado + CTA", "pct": 20, "mostrar": "Pose final", "tela": "Onde parou + CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Pare onde realmente parou e mantenha a falha.", "Não force: parar por dor ou limite é resposta honesta."]
+  },
+  "rotina_diario": {
+    "nome": "Rotina / diário curto",
+    "fala": "opcional", "exige_audio": false,
+    "estrutura": [
+      {"cena": "Abertura do dia", "pct": 20, "mostrar": "Início da rotina", "tela": "Dia/horário", "fala": "O que vai fazer"},
+      {"cena": "Momentos", "pct": 60, "mostrar": "3 a 5 cenas curtas da rotina real", "tela": "Hora de cada cena", "fala": "(opcional)"},
+      {"cena": "Fechamento", "pct": 20, "mostrar": "Fim da rotina", "tela": "CTA do perfil", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Só rotina real; não encenar como se fosse espontâneo se o brief pede autenticidade."]
+  },
+  "cortes_de_live": {
+    "nome": "Cortes de live ou vídeo longo para Shorts/Reels/TikTok",
+    "fala": "sim", "exige_audio": true,
+    "confirmacoes": {"direitos_do_conteudo": "O conteúdo original é meu ou tenho autorização para recortar e publicar."},
+    "estrutura": [
+      {"cena": "Melhor frase primeiro", "pct": 10, "mostrar": "Trecho mais forte", "tela": "Frase em destaque", "fala": "(do original)"},
+      {"cena": "Trecho", "pct": 75, "mostrar": "Recorte contínuo do original (use --cortes)", "tela": "Legendas (.srt)", "fala": "(do original)"},
+      {"cena": "CTA", "pct": 15, "mostrar": "Último frame", "tela": "CTA do perfil", "fala": "(opcional)"}
+    ],
+    "cuidados": ["Recorte não pode mudar o sentido do que foi dito.", "Reenquadrar 16:9 para 9:16 pode cortar pessoas/telas: confira."]
+  },
+  "achadinhos_afiliados": {
+    "nome": "Achadinhos / afiliados",
+    "fala": "opcional", "exige_audio": false,
+    "confirmacoes": {"divulgacao_afiliado": "A divulgação de afiliado/publi está na legenda e/ou no vídeo como a plataforma e a marca exigem."},
+    "estrutura": [
+      {"cena": "Achado", "pct": 20, "mostrar": "O produto", "tela": "O que é + para que serve", "fala": "O que achou"},
+      {"cena": "Demonstração", "pct": 50, "mostrar": "Produto em uso real", "tela": "Funções que ele realmente tem", "fala": "Como usa"},
+      {"cena": "Preço (só se confirmado)", "pct": 10, "mostrar": "Produto", "tela": "Preço confirmado no dia, com data", "fala": "(só se confirmado)"},
+      {"cena": "CTA", "pct": 20, "mostrar": "Produto", "tela": "CTA sem promessa enganosa", "fala": "CTA do perfil"}
+    ],
+    "cuidados": ["Preço, desconto e frete só se confirmados e datados.", "Sem 'garantido', 'milagre' ou comparação falsa.", "Divulgação (#publi/#ad) obrigatória."]
+  }
+}

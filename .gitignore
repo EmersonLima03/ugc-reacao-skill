@@ -1,0 +1,56 @@
+# Vídeos, áudios e imagens (brutos, finais, quadros de conferência)
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.avi
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.srt
+*.vtt
+!docs/**/*.png
+
+# Fichas preenchidas e campanhas particulares (só o modelo e os exemplos são versionados)
+campanhas/*
+!campanhas/_modelo/
+!campanhas/movesmethod/
+!campanhas/exemplo-produto-afiliado/
+campanhas/*/ficha.md
+ficha*.md
+!campanhas/_modelo/ficha.template.md
+
+# Entregas, pacotes, temporários, projetos
+*-entregas/
+ugc-entregas/
+conferencia/
+bruto/
+.tmp-*/
+*__anterior_*/
+*__NAO-PRONTO/
+pacote.md
+checagem.json
+projeto.json
+legenda.txt
+textos.json
+_trabalho/
+__pycache__/
+*.pyc
+
+# Dados pessoais e segredos
+.env
+*.key
+*.pem
+credenciais*
+senha*
+token*
+.claude/settings.local.json

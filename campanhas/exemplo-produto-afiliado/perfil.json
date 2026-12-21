@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "exemplo-produto-afiliado",
+  "marca": "Produto Exemplo (FICTÍCIO, só para testes e demonstração)",
+  "plataforma_envio": "postagem direta nas redes",
+  "caminho_upload": "não se aplica (exemplo)",
+  "regra_postagem": "Exemplo: conferir o pacote, postar você mesmo.",
+  "contas": {},
+  "idioma_texto": "pt",
+  "idioma_conferencia": "pt",
+  "formato_saida": "9:16",
+  "fps": 30,
+  "limite_mb": 60,
+  "audio": {"lufs": -14, "tolerancia": 1.5, "true_peak_max": -1.0, "obrigatorio": false},
+  "permite_barras": false,
+  "exige_ficha": false,
+  "pasta_saida_padrao": "ugc-entregas",
+  "divulgacao": {"prefixo": "#publi", "obrigatoria": true},
+  "legenda": {"palavras_obrigatorias": ["{produto}"], "hashtags_obrigatorias": []},
+  "cta_final": {"obrigatorio": false, "en": "", "pt": ""},
+  "musica": {
+    "regra": "Exemplo: música opcional, só com direito de uso e fonte registrados.",
+    "exigir_nome_se_usada": true,
+    "exigir_fonte_se_usada": true
+  },
+  "alegacoes": {
+    "frases_proibidas": ["resultado garantido"],
+    "padroes_proibidos": ["\\bmilagr", "\\bcura\\b", "\\bgarantid"],
+    "exigem_confirmacao": [
+      {"padrao": "R\\$\\s?\\d|\\$\\s?\\d|\\d+\\s?%", "confirmacao": "preco_ou_numero_confirmado", "motivo": "preço, desconto ou porcentagem só se confirmados no dia"}
+    ]
+  },
+  "checklist_extra": ["Preço/desconto conferidos na página do produto hoje", "Link de afiliado testado"],
+  "briefs": {
+    "padrao": {
+      "titulo": "Achadinho em 15 a 45 s",
+      "min": 15, "max": 45,
+      "formato": "achadinhos_afiliados",
+      "completo": true,
+      "parametros": {"produto": {"tipo": "texto", "max": 40, "rotulo": "nome do produto como na embalagem"}},
+      "confirmacoes": {},
+      "legenda": "#publi Testei o {produto} e conto o que achei de verdade. Link na bio.",
+      "avisos": ["Perfil de EXEMPLO: troque pelos dados reais da marca/loja antes de usar."]
+    }
+  }
+}

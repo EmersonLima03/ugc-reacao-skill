@@ -1,65 +1,49 @@
 ---
 name: ugc-reacao
-description: Pipeline de edição de vídeos de campanha (hoje: Moves Method na SideShift). Use quando o usuário mandar um vídeo bruto para editar, pedir roteiro de gravação, checar conformidade com o briefing, preparar o pacote de envio (MP4, legenda, textos EN/PT) ou editar UGC de reação para outras campanhas.
+description: Edição de vídeos UGC (criador grava, a skill edita) para qualquer campanha, marca, produto ou conteúdo. Corta, junta takes, enquadra 9:16/4:5/1:1/16:9, coloca texto e legendas, normaliza áudio, gera pacote de entrega com legenda, textos, quadros de conferência e lista do que NÃO foi verificado. Regras da marca ficam em perfis (campanhas/<id>/perfil.json); Moves Method é o perfil de exemplo. Use quando o usuário mandar vídeo bruto, briefing, pedir roteiro de gravação, conferir conformidade ou preparar o envio.
 ---
 
-# ugc-reacao — pipeline de edição por campanha
+# ugc-reacao — núcleo geral de edição UGC + perfis de campanha
 
-Objetivo: receber a gravação real do criador, editar e entregar um **pacote pronto para o upload** na SideShift, sem enganar ninguém.
+Não posta nada, não envia nada a plataforma nenhuma, não mexe em contas. Quem faz upload e postagem é o criador.
 
-## Fluxo de uso (Moves Method)
+## Camadas
+- **Núcleo** (`ugc/`, `scripts/ugc.py`): edição e conferência. Sem regra de marca.
+- **Perfis** (`campanhas/<id>/perfil.json`): duração, textos obrigatórios, CTA, legenda, #ad/#publi, música, alegações, caminho de upload, checklist. Particulares ficam em `~/.ugc-reacao/campanhas/` (fora do git).
+- **Formatos** (`ugc/formatos.json`, `python scripts/ugc.py formatos`): talking head, sem falar + texto, voiceover + b-roll, reação, demonstração, unboxing, review, antes/depois, problema→tentativa→resultado, desafio com níveis, rotina, cortes de live, achadinhos/afiliados.
 
-1. **Receber o vídeo bruto.** Pedir: caminho do arquivo, **qual brief**, **até que nível/número chegou**, nome da **música** (se houver).
-2. **Identificar o brief** e ler `referencias/movesmethod/ficha-brief.md` (criada a partir do modelo; fatos confirmados e pontos em aberto). Briefs 3, 4 e 5 só com a confirmação exigida (ver ficha).
-3. **Editar:** aparar começo e fim, cortar esperas, aplicar texto na tela em inglês (seguindo `padroes.md`). Esperas no meio: skill `cut-silences`.
-4. **Revisar:** conferir quadros em tamanho real, textos EN e tradução PT, legenda e checklist (`checklist-conformidade.md`). Passar no script não prova qualidade.
-5. **Exportar** com `scripts/preparar_entrega.py` (9:16, 1080x1920, 30 fps, -14 LUFS, até 60 MB).
-6. **Preparar o pacote** de envio: pasta `AAAA-MM-DD_brief<N>_v<VV>` com MP4, `pacote.md`, `checagem.json`, `textos.json`.
+## Fluxo
 
-**Não postar nada e não enviar nada para a SideShift.** Quem faz o upload e a postagem é o criador.
+1. **Briefing → ficha.** Briefing novo (texto colado, PDF, doc): `python scripts/ugc.py perfil-novo <id>` e preencha `ficha.md` separando **fato confirmado (com fonte)**, **inferência** e **ponto em aberto**; conflito entre briefing antigo e mensagem nova: vale a nova e o conflito é sinalizado. Nunca invente duração, CTA, legenda, alegação, preço, resultado, prazo, regra de música ou exigência de plataforma. **Antes de editar, mostre um resumo curto do que entendeu e do que falta** (se a falta mudar o vídeo, pergunte).
+2. **Roteiro.** `ugc.py roteiro --perfil <id> --brief <n> [--falando]`. Ofereça versão falando e sem falar quando o brief permitir; não obrigue inglês falado se texto na tela vale. Pesquise referências só se o usuário pedir ou o brief exigir, e só para estrutura, nunca para copiar fala, legenda, música ou história.
+3. **Receber o bruto.** Pergunte: arquivo(s), brief, parâmetros reais (ex.: nível alcançado, idade), música usada (nome e fonte).
+4. **Cortes.** Olhe o vídeo. `ugc.py sugerir-cortes` lista parados/silêncios (só sugere). Decida `--inicio/--fim` ou `--cortes`. `--aparar-auto` é opcional, conservador e avisa. Esperas no meio em vídeo com fala: skill opcional `cut-silences`; sem ela use `--cortes`. Cortar não pode mudar o sentido nem esconder falha que o brief pede para manter.
+5. **Textos.** `ugc.py textos-modelo ...` gera o esqueleto; ajuste os tempos (contam no vídeo **já cortado**).
+6. **Entregar.** `ugc.py entregar --perfil <id> --brief <n> --raw ... --textos ...` (opções: `--help`). Valida tudo antes de exportar; erro crítico = nada publicado.
+7. **Conferir de verdade.** Abra os PNG de `conferencia/` (≥720 px) e confira texto, área segura, ortografia, ação, falha mantida, CTA. Só então diga o que foi **conferido automaticamente**, **conferido visualmente** e **não verificado**.
 
-## Regras fixas
+Nunca diga "perfeito" ou "pronto para postar" com item crítico sem conferir.
 
-1. **A gravação é do criador.** Rosto, voz e corpo reais. Sem IA gerando o criador. Política de IA da campanha ainda não confirmada: **sem IA**.
-2. **Só resultado real.** Não inventar resultado, não prometer cura, não garantir resultado, não chamar o challenge de grátis.
-3. **Manter a tentativa e a falha honesta** quando o brief pedir. Não cortar a falha para parecer melhor.
-4. **Não copiar** fala, legenda, música, hashtags nem história das referências. Referências servem só de estilo.
-5. **Música:** só liberada para uso comercial (ex.: Pixabay Music), com o nome na nota de envio. **Nunca música popular ou de terceiros** sem direito confirmado.
-6. **Parar se doer.** Nenhum movimento forçado.
-7. **Declarar o que foi e o que não foi verificado.** Se não conseguiu ouvir o áudio ou abrir o app, dizer.
+## Regras fixas (honestidade)
+1. Rosto, corpo, voz e resultado reais do criador. Sem criador por IA, troca de rosto, resultado simulado ou antes/depois falso.
+2. IA só para transcrição, limpeza de áudio ou sugestão de corte; declare (`--ia "..."`) e confira o resultado.
+3. Música só com direito de uso confirmado; registre nome e fonte (`--musica`, `--musica-fonte`). Sem música é válido. A skill nunca inventa nome.
+4. Alegações de saúde, dinheiro, estudo, preço, desconto, garantia ou resultado só com fonte/confirmação e dentro do brief (o perfil define; `--confirmo <nome>` só se for verdade).
+5. Segurança física: parar se doer; nada forçado.
+6. Não copiar fala, legenda, música, história ou identidade de outro criador.
 
-## Regras de edição
+## Dependências
+- Obrigatórias: Python 3.9+, ffmpeg e ffprobe (com drawtext, loudnorm). Cheque com `python scripts/ugc.py verificar`.
+- Opcional: skill `cut-silences` (esperas no meio, com transcrição). Ausente: `verificar` avisa e vale o fluxo manual (`sugerir-cortes` + `--cortes`).
+- Perfil com `exige_ficha: true` bloqueia sem `ficha.md` (crie com `ficha-nova`); `--sem-ficha` dispensa e registra no pacote.
 
-- Cortar silêncio e espera do começo e do fim (o script faz). Esperas no meio: `cut-silences`.
-- Gancho visível já no frame 0 (primeiros 2 s).
-- Texto no topo (y 180–600), 60 px ou mais, nada sobre corpo ou rosto, nada nas faixas de interface (0–150 e 1520–1920).
-- Nome do nível ou movimento na tela durante o movimento inteiro.
-- Final com a CTA do brief (ver `padroes.md`, seção 7).
-- Textos em inglês; tradução em português só no `pacote.md`.
-
-## Arquivos
-
-| Arquivo | Para quê |
-|---|---|
-| `referencias/movesmethod/ficha-brief.template.md` | Modelo da ficha: copie para `ficha-brief.md` e preencha com os fatos confirmados |
-| `referencias/movesmethod/padroes.md` | Padrão visual de edição |
-| `referencias/movesmethod/checklist-conformidade.md` | Checklist por brief (Briefs 2 e 1 em detalhe) |
-| `referencias/movesmethod/pacote-entrega.md` | Modelo do pacote, nomeação, comandos |
-| `referencias/movesmethod/roteiro-gravacao.md` | Roteiro de gravação (Brief 2, depois Brief 1) |
-| `scripts/preparar_entrega.py` | Confere, apara, exporta e monta o pacote |
-| `scripts/texto_tela.py` | Texto na tela com tempos (usado pelo script acima) |
-
-## Comando principal
-
+## Comandos
 ```powershell
-python "$env:USERPROFILE\.claude\skills\ugc-reacao\scripts\preparar_entrega.py" --raw "C:\caminho\bruto.mp4" --brief 2 --nivel 3 --textos "C:\caminho\textos.json"
+python scripts/ugc.py verificar
+python scripts/ugc.py roteiro --perfil movesmethod --brief 2 --param nivel=3
+python scripts/ugc.py textos-modelo --perfil movesmethod --brief 2 --param nivel=3 --duracao 20 --saida textos.json
+python scripts/ugc.py entregar --perfil movesmethod --brief 2 --param nivel=3 --raw bruto.mp4 --inicio 3.5 --fim 24 --textos textos.json
 ```
 
-Saída: `%USERPROFILE%\Downloads\movesmethod-entregas\AAAA-MM-DD_brief2_v01\`. Opções e exemplos em `pacote-entrega.md`.
-
-**Testado em 2026-12-20:** brief 2 com clipe vertical; corte de silêncio no começo; texto na tela; erros esperados (Brief 3 sem `--confirmo-verdade`; duração fora do brief). **Não testado:** Briefs 1, 4 e 5 com bruto real; vídeo com trilha; vídeo horizontal.
-
-## Portão de qualidade antes de dizer "pronto"
-
-Antes de entregar: abrir quadros em ≥ 720 px (início, meio de cada cartão, final), conferir texto EN, sobreposição e área segura, medir o áudio e **listar o que não foi verificado**.
-
+## Limites reais
+Veja `docs/limitacoes.md` (o que faz sozinha, o que precisa de escolha, o que exige olho humano) e o estado dos testes no `README.md`. Perfil Moves Method: Briefs 3, 4 e 5 não foram testados com bruto real e têm cartões não validados (saem como RASCUNHO).

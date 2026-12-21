@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "minha-campanha",
+  "marca": "NOME DA MARCA",
+  "plataforma_envio": "PREENCHA (ex.: plataforma de campanhas, ou 'postagem direta')",
+  "caminho_upload": "PREENCHA com o caminho real do envio",
+  "regra_postagem": "PREENCHA (ex.: só depois da aprovação? mesmo dia?)",
+  "contas": {},
+  "idioma_texto": "pt",
+  "idioma_conferencia": "pt",
+  "formato_saida": "9:16",
+  "fps": 30,
+  "limite_mb": 60,
+  "audio": {"lufs": -14, "tolerancia": 1.0, "true_peak_max": -1.0, "obrigatorio": false},
+  "permite_barras": false,
+  "exige_ficha": true,
+  "pasta_saida_padrao": "ugc-entregas",
+  "divulgacao": {"prefixo": "#publi", "obrigatoria": true},
+  "legenda": {"palavras_obrigatorias": [], "hashtags_obrigatorias": []},
+  "cta_final": {"obrigatorio": false, "en": "", "pt": ""},
+  "musica": {
+    "regra": "PREENCHA com a regra da marca. Sem música também é válido.",
+    "exigir_nome_se_usada": true,
+    "exigir_fonte_se_usada": true
+  },
+  "alegacoes": {
+    "frases_proibidas": [],
+    "padroes_proibidos": ["\\bmilagr", "\\bgarantid"],
+    "exigem_confirmacao": [
+      {"padrao": "R\\$\\s?\\d|\\$\\s?\\d|\\d+\\s?%", "confirmacao": "preco_ou_numero_confirmado", "motivo": "preço, desconto ou porcentagem só se confirmados no dia"}
+    ]
+  },
+  "checklist_extra": ["Briefing atual da marca conferido (este perfil pode estar desatualizado)"],
+  "briefs": {
+    "padrao": {
+      "titulo": "Vídeo padrão",
+      "min": 15, "max": 60,
+      "formato": "demonstracao_produto",
+      "completo": true,
+      "parametros": {},
+      "confirmacoes": {},
+      "legenda": "#publi PREENCHA a legenda exigida pela marca",
+      "avisos": ["Troque estes valores pelos do briefing REAL. Não invente duração, CTA, legenda ou alegação."]
+    }
+  }
+}
