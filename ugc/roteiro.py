@@ -52,7 +52,7 @@ def roteiro(ref, chave, formato, params, falando):
             saida.append("| %.0f–%.0f s | %s | %s | %s |" % (t, fim, acao, e["en"], e["pt"]))
             t = fim
         saida += ["", "Se não conseguir ou doer, PARE ali, mantenha o momento no vídeo e vá para o cartão final. "
-                  "O último número que aparece no vídeo é o `nivel` da legenda."]
+                  "`nivel` (legenda) = último número concluído; `tentado` = último que aparece no vídeo."]
     else:
         if erro:
             saida += ["> Atenção: %s" % erro, ""]

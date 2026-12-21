@@ -151,6 +151,12 @@ def resolver_parametros(brief, valores):
             if not s or len(s) > d.get("max", 60) or re.search(r"[\[\]{}\n\r]", s):
                 raise ErroUsuario("--param %s inválido (vazio, longo demais ou com [ ] { })." % nome)
             out[nome] = s
+    for nome, d in defs.items():
+        if nome in out and d.get("ao_menos"):
+            base = out.get(d["ao_menos"])
+            if base is None or not base <= out[nome] <= base + d.get("no_maximo_mais", 0):
+                raise ErroUsuario("--param %s=%s precisa ficar entre %s e %s+%s (%s)." % (
+                    nome, out[nome], d["ao_menos"], d["ao_menos"], d.get("no_maximo_mais", 0), d.get("rotulo", nome)))
     return out
 
 
@@ -164,7 +170,7 @@ def cartoes_esperados(p, brief, params, substituicoes):
     """Lista de cartões que o vídeo deve mostrar, na ordem. Cartão cujo 'nivel_min' passa do
     nível alcançado não é esperado (e não pode aparecer)."""
     cta = p.get("cta_final") or {}
-    nivel = params.get("nivel")
+    nivel = params.get("tentado", params.get("nivel"))
     saida, proibidos = [], []
     for c in brief.get("cartoes") or []:
         if c.get("nivel_min") is not None and (nivel is None or nivel < c["nivel_min"]):

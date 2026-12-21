@@ -43,7 +43,7 @@ Ordem exata dos cartões (o script recusa outra ordem ou outro texto):
 
 - [ ] Mostra as formas na ordem: dois joelhos → um joelho → sem mãos e sem joelhos
 - [ ] **Parar onde falhar e manter a tentativa** no vídeo
-- [ ] `--param nivel=N`: N = último número que aparece no vídeo (inclui o que falhou)
+- [ ] `--param nivel=N`: último número **concluído** com sucesso (vai na legenda). Se você tentou e falhou o seguinte, acrescente `--param tentado=N+1`: os cartões vão até o tentado, a legenda usa o concluído
 - [ ] Legenda exata do brief, só com o número real: `#ad If you can't do this now, how will you do it at 70? I got to number N, and I'm learning the rest with Movesmethod. Which one gets you? #movesmethod`
 - [ ] Não pede comentário (o brief 2 não tem esse CTA)
 

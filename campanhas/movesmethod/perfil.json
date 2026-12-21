@@ -12,14 +12,26 @@
   "formato_saida": "9:16",
   "fps": 30,
   "limite_mb": 60,
-  "audio": {"lufs": -14, "tolerancia": 1.0, "true_peak_max": -1.0, "obrigatorio": false},
+  "audio": {
+    "lufs": -14,
+    "tolerancia": 1.0,
+    "true_peak_max": -1.0,
+    "obrigatorio": false
+  },
   "permite_barras": false,
   "exige_ficha": true,
   "pasta_saida_padrao": "movesmethod-entregas",
-  "divulgacao": {"prefixo": "#ad", "obrigatoria": true},
+  "divulgacao": {
+    "prefixo": "#ad",
+    "obrigatoria": true
+  },
   "legenda": {
-    "palavras_obrigatorias": ["Movesmethod"],
-    "hashtags_obrigatorias": ["#movesmethod"]
+    "palavras_obrigatorias": [
+      "Movesmethod"
+    ],
+    "hashtags_obrigatorias": [
+      "#movesmethod"
+    ]
   },
   "cta_final": {
     "obrigatorio": true,
@@ -32,11 +44,28 @@
     "exigir_fonte_se_usada": true
   },
   "alegacoes": {
-    "frases_proibidas": ["I'm learning how with the free Movesmethod training", "money back"],
-    "padroes_proibidos": ["\\bcure[sd]?\\b", "\\bheal(s|ed|ing)?\\b", "\\bmiracle\\b", "free[^.]{0,25}challenge", "challenge[^.]{0,25}free"],
+    "frases_proibidas": [
+      "I'm learning how with the free Movesmethod training",
+      "money back"
+    ],
+    "padroes_proibidos": [
+      "\\bcure[sd]?\\b",
+      "\\bheal(s|ed|ing)?\\b",
+      "\\bmiracle\\b",
+      "free[^.]{0,25}challenge",
+      "challenge[^.]{0,25}free"
+    ],
     "exigem_confirmacao": [
-      {"padrao": "\\bstud(y|ies)\\b", "confirmacao": "alegacao", "motivo": "alegação de estudo: a fonte precisa ter sido recebida da marca"},
-      {"padrao": "guarantee|money-back", "confirmacao": "garantia_escrita", "motivo": "garantia só com confirmação escrita da marca"}
+      {
+        "padrao": "\\bstud(y|ies)\\b",
+        "confirmacao": "alegacao",
+        "motivo": "alegação de estudo: a fonte precisa ter sido recebida da marca"
+      },
+      {
+        "padrao": "guarantee|money-back",
+        "confirmacao": "garantia_escrita",
+        "motivo": "garantia só com confirmação escrita da marca"
+      }
     ]
   },
   "seguranca_pratica": "Parar se doer. Não forçar quadril, joelho nem agachamento. Parede ou cadeira por perto.",
@@ -49,89 +78,227 @@
   "briefs": {
     "1": {
       "titulo": "Squat levels",
-      "min": 30, "max": 45,
+      "min": 30,
+      "max": 45,
       "formato": "desafio_niveis",
       "completo": true,
       "parametros": {
-        "nivel": {"min": 1, "max": 5, "rotulo": "último nível que aparece no vídeo (incluindo o que falhou)"},
-        "idade": {"min": 13, "max": 100, "obrigatorio": false, "rotulo": "sua idade real; só informe se for verdade"}
+        "nivel": {
+          "min": 1,
+          "max": 5,
+          "rotulo": "último número CONCLUÍDO com sucesso (vai na legenda)"
+        },
+        "idade": {
+          "min": 13,
+          "max": 100,
+          "obrigatorio": false,
+          "rotulo": "sua idade real; só informe se for verdade"
+        },
+        "tentado": {
+          "min": 1,
+          "max": 5,
+          "obrigatorio": false,
+          "ao_menos": "nivel",
+          "no_maximo_mais": 1,
+          "rotulo": "último número TENTADO que aparece no vídeo (igual ao concluído, ou 1 a mais se você tentou e falhou); decide os cartões. Padrão: igual a nivel"
+        }
       },
       "confirmacoes": {},
       "legenda": "#ad I got to level {nivel} of these 5 Movesmethod squat levels. Where do you fail? Save this and try it tomorrow. #movesmethod",
       "cartoes": [
-        {"id": "abertura", "en": "There are 5 squat levels, and I'm {idade}. Let's see how far I get.", "pt": "São 5 níveis de agachamento, e eu tenho {idade} anos. Vamos ver até onde eu chego.", "substituivel": true},
-        {"id": "n1", "nivel_min": 1, "en": "Level 1: Deep squat, hold 5 seconds", "pt": "Nível 1: agachamento profundo, segure 5 segundos"},
-        {"id": "n2", "nivel_min": 2, "en": "Level 2: Horse stance, hold 5 seconds", "pt": "Nível 2: postura de cavalo, segure 5 segundos"},
-        {"id": "n3", "nivel_min": 3, "en": "Level 3: Toe squat", "pt": "Nível 3: agachamento na ponta dos pés"},
-        {"id": "n4", "nivel_min": 4, "en": "Level 4: Side to side squat", "pt": "Nível 4: agachamento lateral"},
-        {"id": "n5", "nivel_min": 5, "en": "Level 5: Sit on the floor, no hands", "pt": "Nível 5: sentar no chão, sem mãos"},
-        {"id": "comentario", "en": "Which level did you get to? Tell me in the comments.", "pt": "Até qual nível você chegou? Me conta nos comentários."},
-        {"id": "cta", "cta": true}
+        {
+          "id": "abertura",
+          "en": "There are 5 squat levels, and I'm {idade}. Let's see how far I get.",
+          "pt": "São 5 níveis de agachamento, e eu tenho {idade} anos. Vamos ver até onde eu chego.",
+          "substituivel": true
+        },
+        {
+          "id": "n1",
+          "nivel_min": 1,
+          "en": "Level 1: Deep squat, hold 5 seconds",
+          "pt": "Nível 1: agachamento profundo, segure 5 segundos"
+        },
+        {
+          "id": "n2",
+          "nivel_min": 2,
+          "en": "Level 2: Horse stance, hold 5 seconds",
+          "pt": "Nível 2: postura de cavalo, segure 5 segundos"
+        },
+        {
+          "id": "n3",
+          "nivel_min": 3,
+          "en": "Level 3: Toe squat",
+          "pt": "Nível 3: agachamento na ponta dos pés"
+        },
+        {
+          "id": "n4",
+          "nivel_min": 4,
+          "en": "Level 4: Side to side squat",
+          "pt": "Nível 4: agachamento lateral"
+        },
+        {
+          "id": "n5",
+          "nivel_min": 5,
+          "en": "Level 5: Sit on the floor, no hands",
+          "pt": "Nível 5: sentar no chão, sem mãos"
+        },
+        {
+          "id": "comentario",
+          "en": "Which level did you get to? Tell me in the comments.",
+          "pt": "Até qual nível você chegou? Me conta nos comentários."
+        },
+        {
+          "id": "cta",
+          "cta": true
+        }
       ],
-      "avisos": ["A abertura com idade só vale se a idade for verdadeira. Sem idade, use --substituir abertura=\"...\" --confirmo texto_proprio com um texto seu e verdadeiro (o brief também prevê uma variação para quem treina bastante: confira no documento da marca)."]
+      "avisos": [
+        "A abertura com idade só vale se a idade for verdadeira. Sem idade, use --substituir abertura=\"...\" --confirmo texto_proprio com um texto seu e verdadeiro (o brief também prevê uma variação para quem treina bastante: confira no documento da marca)."
+      ]
     },
     "2": {
       "titulo": "Get up off the floor 3 ways",
-      "min": 15, "max": 25,
+      "min": 15,
+      "max": 25,
       "formato": "sem_falar_texto_na_tela",
       "completo": true,
       "parametros": {
-        "nivel": {"min": 1, "max": 3, "rotulo": "último número que aparece no vídeo (incluindo o que falhou)"}
+        "nivel": {
+          "min": 1,
+          "max": 3,
+          "rotulo": "último número CONCLUÍDO com sucesso (vai na legenda)"
+        },
+        "tentado": {
+          "min": 1,
+          "max": 3,
+          "obrigatorio": false,
+          "ao_menos": "nivel",
+          "no_maximo_mais": 1,
+          "rotulo": "último número TENTADO que aparece no vídeo (igual ao concluído, ou 1 a mais se você tentou e falhou); decide os cartões. Padrão: igual a nivel"
+        }
       },
       "confirmacoes": {},
       "legenda": "#ad If you can't do this now, how will you do it at 70? I got to number {nivel}, and I'm learning the rest with Movesmethod. Which one gets you? #movesmethod",
       "cartoes": [
-        {"id": "abertura", "en": "If you can't do this now, how will you do it at 70?", "pt": "Se você não consegue fazer isso agora, como vai fazer aos 70?"},
-        {"id": "motivo", "en": "I'm practising because I sit a lot.", "pt": "Estou praticando porque fico muito sentado.", "substituivel": true},
-        {"id": "n1", "nivel_min": 1, "en": "1. Both knees", "pt": "1. Com os dois joelhos"},
-        {"id": "n2", "nivel_min": 2, "en": "2. One knee", "pt": "2. Com um joelho"},
-        {"id": "n3", "nivel_min": 3, "en": "3. No hands, no knees", "pt": "3. Sem mãos e sem joelhos"},
-        {"id": "cta", "cta": true}
+        {
+          "id": "abertura",
+          "en": "If you can't do this now, how will you do it at 70?",
+          "pt": "Se você não consegue fazer isso agora, como vai fazer aos 70?"
+        },
+        {
+          "id": "motivo",
+          "en": "I'm practising because I sit a lot.",
+          "pt": "Estou praticando porque fico muito sentado.",
+          "substituivel": true
+        },
+        {
+          "id": "n1",
+          "nivel_min": 1,
+          "en": "1. Both knees",
+          "pt": "1. Com os dois joelhos"
+        },
+        {
+          "id": "n2",
+          "nivel_min": 2,
+          "en": "2. One knee",
+          "pt": "2. Com um joelho"
+        },
+        {
+          "id": "n3",
+          "nivel_min": 3,
+          "en": "3. No hands, no knees",
+          "pt": "3. Sem mãos e sem joelhos"
+        },
+        {
+          "id": "cta",
+          "cta": true
+        }
       ],
-      "avisos": ["O cartão do motivo pessoal precisa ser verdadeiro. Para usar outro motivo real: --substituir motivo=\"...\" --confirmo texto_proprio."]
+      "avisos": [
+        "O cartão do motivo pessoal precisa ser verdadeiro. Para usar outro motivo real: --substituir motivo=\"...\" --confirmo texto_proprio."
+      ]
     },
     "3": {
       "titulo": "I'll be honest",
-      "min": 30, "max": 45,
+      "min": 30,
+      "max": 45,
       "formato": "problema_tentativa_resultado",
       "completo": false,
       "parametros": {},
-      "confirmacoes": {"verdade": "A frase/história do brief é verdadeira para mim (tenho muitos vídeos de alongamento salvos e continuo rígido)."},
+      "confirmacoes": {
+        "verdade": "A frase/história do brief é verdadeira para mim (tenho muitos vídeos de alongamento salvos e continuo rígido)."
+      },
       "legenda": "#ad I'll be honest, I have so many stretching videos saved, and I'm still stiff. This is what I learned from the free Movesmethod training. Are you stiff too? #movesmethod",
       "cartoes_sugeridos": [
-        {"id": "abertura", "en": "Okay, I'll be honest.", "pt": "Ok, vou ser sincero."},
-        {"id": "historia", "en": "I have so many stretching videos saved, and I'm still stiff.", "pt": "Tenho muitos vídeos de alongamento salvos e ainda estou rígido."}
+        {
+          "id": "abertura",
+          "en": "Okay, I'll be honest.",
+          "pt": "Ok, vou ser sincero."
+        },
+        {
+          "id": "historia",
+          "en": "I have so many stretching videos saved, and I'm still stiff.",
+          "pt": "Tenho muitos vídeos de alongamento salvos e ainda estou rígido."
+        }
       ],
-      "avisos": ["Brief 3 NÃO foi testado com bruto real e os cartões do meio dependem do que o brief pede. Garantia de dinheiro de volta só com confirmação escrita da marca."]
+      "avisos": [
+        "Brief 3 NÃO foi testado com bruto real e os cartões do meio dependem do que o brief pede. Garantia de dinheiro de volta só com confirmação escrita da marca."
+      ]
     },
     "4": {
       "titulo": "Better than a walk",
-      "min": 20, "max": 30,
+      "min": 20,
+      "max": 30,
       "formato": "demonstracao_produto",
       "completo": false,
       "parametros": {},
-      "confirmacoes": {"alegacao": "A fonte do estudo citado foi recebida da marca."},
+      "confirmacoes": {
+        "alegacao": "A fonte do estudo citado foi recebida da marca."
+      },
       "legenda": "#ad In a small 2024 study, 10 squats every 45 minutes did more for blood sugar than one 30 minute walk. Most people do them wrong, so watch the free Movesmethod training first. How long can you sit like this? #movesmethod",
       "cartoes_sugeridos": [
-        {"id": "alegacao", "en": "10 squats every 45 minutes did more for blood sugar than one 30 minute walk.", "pt": "10 agachamentos a cada 45 minutos fizeram mais pela glicemia do que uma caminhada de 30 minutos (FONTE A CONFIRMAR)."}
+        {
+          "id": "alegacao",
+          "en": "10 squats every 45 minutes did more for blood sugar than one 30 minute walk.",
+          "pt": "10 agachamentos a cada 45 minutos fizeram mais pela glicemia do que uma caminhada de 30 minutos (FONTE A CONFIRMAR)."
+        }
       ],
-      "avisos": ["Brief 4 NÃO foi testado com bruto real. Sem a fonte do estudo recebida da marca, não gravar."]
+      "avisos": [
+        "Brief 4 NÃO foi testado com bruto real. Sem a fonte do estudo recebida da marca, não gravar."
+      ]
     },
     "5": {
       "titulo": "My hips move like I'm 80",
-      "min": 20, "max": 30,
+      "min": 20,
+      "max": 30,
       "formato": "desafio_niveis",
       "completo": false,
       "parametros": {
-        "idade": {"min": 13, "max": 100, "rotulo": "sua idade real"}
+        "idade": {
+          "min": 13,
+          "max": 100,
+          "rotulo": "sua idade real"
+        }
       },
-      "confirmacoes": {"verdade": "A frase do brief é verdadeira para mim, com a minha idade real."},
+      "confirmacoes": {
+        "verdade": "A frase do brief é verdadeira para mim, com a minha idade real."
+      },
       "legenda": "#ad I'm {idade}, and my hips move like I'm 80. Can you do this with no hands? Save this and try it tomorrow. #movesmethod",
       "cartoes_sugeridos": [
-        {"id": "abertura", "en": "I'm {idade}, and my hips move like I'm 80.", "pt": "Tenho {idade} anos e meu quadril se move como se eu tivesse 80. (SÓ SE FOR VERDADE)"},
-        {"id": "movimento", "en": "Sit on the floor, switch sides with your hands behind you.", "pt": "Sente no chão e troque de lado com as mãos atrás do corpo."}
+        {
+          "id": "abertura",
+          "en": "I'm {idade}, and my hips move like I'm 80.",
+          "pt": "Tenho {idade} anos e meu quadril se move como se eu tivesse 80. (SÓ SE FOR VERDADE)"
+        },
+        {
+          "id": "movimento",
+          "en": "Sit on the floor, switch sides with your hands behind you.",
+          "pt": "Sente no chão e troque de lado com as mãos atrás do corpo."
+        }
       ],
-      "avisos": ["Brief 5 NÃO foi testado com bruto real. Garantia de dinheiro de volta só com confirmação escrita da marca."]
+      "avisos": [
+        "Brief 5 NÃO foi testado com bruto real. Garantia de dinheiro de volta só com confirmação escrita da marca."
+      ]
     }
   }
 }

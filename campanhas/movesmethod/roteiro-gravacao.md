@@ -31,7 +31,7 @@ Pensado para quem tem alguma limitação física. **Regra acima de tudo: parar s
 - Comece pelo mais fácil (dois joelhos) e **só siga para o próximo se estiver confortável**.
 - Use a parede ou a cadeira ao lado para se apoiar **fora do quadro**, se precisar. Não esconda o apoio: o brief fala de apoio.
 - **Se não conseguir ou doer, pare ali.** Mantenha o momento no vídeo e fique de pé do jeito que for confortável. O texto da tela final fica igual.
-- Anote **o último número que aparece no vídeo** (1, 2 ou 3; inclui o que você tentou e falhou). Esse número vai na legenda e define quais cartões aparecem.
+- Anote **até qual número CONCLUIU** (vai na legenda, `nivel`) e **qual foi o último que TENTOU** (`tentado`, igual ao concluído ou 1 a mais se falhou). O tentado define quais cartões aparecem.
 
 **O que me mandar depois:** o arquivo bruto, o número alcançado e o nome da música.
 

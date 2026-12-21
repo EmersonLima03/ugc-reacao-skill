@@ -132,6 +132,19 @@ class TestBrief2(Base):
             self.assertIn("nivel", err)
         self.assertEqual(self.pastas(), [])
 
+    def test_tentado_diferente_de_concluido(self):
+        # concluí 2, tentei e falhei o 3: legenda diz 2, cartões vão até o 3
+        t = self.textos_moves(nivel=2, tentado=3)
+        code, out, err = self.entregar(self.vert, extra=["--param", "nivel=2", "--param", "tentado=3"], textos=t)
+        self.assertEqual(code, 0, err)
+        pasta = self.pastas()[0]
+        self.assertIn("I got to number 2,", self.ler(pasta, "legenda.txt"))
+        self.assertIn("3. No hands, no knees", self.ler(pasta, "textos.json"))
+        # tentado absurdo (2 acima do concluído) e menor que o concluído são recusados
+        for ten in ("1", "4"):
+            self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=2", "--param", "tentado=" + ten], textos=t,
+                                           saida=tempfile.mkdtemp(dir=self.d))[0], 2)
+
     def test_nivel_obrigatorio_e_param_desconhecido(self):
         self.assertEqual(self.entregar(self.vert, textos=self.textos_moves(nivel=3))[0], 2)
         self.assertEqual(self.entregar(self.vert, extra=["--param", "nivel=3", "--param", "idade=40"], textos=self.textos_moves(nivel=3))[0], 2)
