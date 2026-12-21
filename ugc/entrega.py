@@ -196,7 +196,7 @@ def grafo_video(segs, sondas, lay, modo, x, fps, filtro_texto, srt, margem_topo=
             # zoom-out com fundo desfocado: abre espaço no topo para o texto não cobrir o rosto
             hfg = int(lay["h"] * (1 - margem_topo) / 2) * 2
             partes.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,setsar=1,fps=%s,split[bs%d][fs%d];"
-                          "[bs%d]boxblur=40:6[bb%d];[fs%d]scale=-2:%d[ff%d];[bb%d][ff%d]overlay=(W-w)/2:H-h[v%d]"
+                          "[bs%d]boxblur=40:6[bb%d];[fs%d]scale=-2:%d,format=yuva420p,geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,min(min(X,W-1-X)/50,Y/90))'[ff%d];[bb%d][ff%d]overlay=(W-w)/2:H-h[v%d]"
                           % (s["raw"], s["ini"], s["fim"], f, fps, i, i, i, i, i, hfg, i, i, i, i))
         else:
             partes.append("[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,setsar=1,fps=%s[v%d]"
@@ -206,6 +206,15 @@ def grafo_video(segs, sondas, lay, modo, x, fps, filtro_texto, srt, margem_topo=
     cadeia = [c for c in (filtro_texto, srt) if c]
     partes.append("[vc]%s[vout]" % (",".join(cadeia) if cadeia else "null"))
     return ";".join(partes), avisos, preenche
+
+
+def _fades(musica, dur):
+    f = ""
+    if musica.get("fade_in"):
+        f += ",afade=t=in:st=0:d=%.2f" % musica["fade_in"]
+    if musica.get("fade_out"):
+        f += ",afade=t=out:st=%.3f:d=%.2f" % (max(0.0, dur - musica["fade_out"]), musica["fade_out"])
+    return f
 
 
 def grafo_audio(segs, sondas, dur_total, ruido, musica):
@@ -226,7 +235,7 @@ def grafo_audio(segs, sondas, dur_total, ruido, musica):
     if musica:
         idx = musica["indice"]
         partes.append("[%d:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                      "atrim=duration=%.3f,asetpts=PTS-STARTPTS,volume=%sdB[mus]" % (idx, dur_total, musica["volume_db"]))
+                      "atrim=duration=%.3f,asetpts=PTS-STARTPTS,volume=%sdB%s[mus]" % (idx, dur_total, musica["volume_db"], _fades(musica, dur_total)))
         if tem_voz:
             partes.append("[voz]asplit[v1][v2]")
             partes.append("[mus][v2]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300[md]")
@@ -286,7 +295,7 @@ def entregar(a):
     fmt = formatos.get(fid, {})
     data = validar_data(a.data or dt.date.today().isoformat())
     versao = validar_versao(a.versao)
-    lay = T.layout(a.formato_saida or p.get("formato_saida", "9:16"))
+    lay = T.layout(a.formato_saida or p.get("formato_saida", "9:16"), a.estilo_texto, a.tamanho_texto)
     fps = int(p.get("fps", 30))
     aud = dict({"lufs": -14, "tolerancia": 1.0, "true_peak_max": -1.0, "obrigatorio": False}, **(p.get("audio") or {}))
     limite_mb = min(float(a.limite_mb), float(p.get("limite_mb", a.limite_mb))) if a.limite_mb else float(p.get("limite_mb", 60))
@@ -421,10 +430,12 @@ def entregar(a):
         if not os.path.isfile(a.musica_arquivo):
             raise ErroUsuario("Arquivo de música não encontrado: %s" % a.musica_arquivo)
         mus = p.get("musica") or {}
-        if (mus.get("exigir_nome_se_usada", True) and not a.musica) or (mus.get("exigir_fonte_se_usada", True) and not a.musica_fonte):
-            raise ErroUsuario("Música só com nome e fonte/licença registrados: use --musica \"nome\" e --musica-fonte \"onde e qual licença\". "
-                              "A skill não inventa nome nem confirma direito de uso.")
-        musica = {"indice": len(a.raw), "volume_db": a.musica_volume, "nome": a.musica, "fonte": a.musica_fonte}
+        if (mus.get("exigir_nome_se_usada", True) and not a.musica) or (mus.get("exigir_fonte_se_usada", True) and not (a.musica_fonte and a.musica_licenca)):
+            raise ErroUsuario("Música só com nome, fonte e licença registrados: use --musica \"nome\", --musica-fonte \"de onde veio\" e "
+                              "--musica-licenca \"qual licença\" (e --musica-link se houver). A skill não inventa nome nem confirma direito de uso.")
+        musica = {"indice": len(a.raw), "volume_db": a.musica_volume, "nome": a.musica, "fonte": a.musica_fonte,
+                  "licenca": a.musica_licenca, "link": a.musica_link or "não informado",
+                  "fade_in": a.musica_fade_in, "fade_out": a.musica_fade_out}
     elif a.musica or a.musica_fonte:
         # Nome registrado sem arquivo: a música está na própria gravação ou será colocada no app.
         pass
@@ -558,6 +569,8 @@ def _construir(a, p, chave, brief, fmt, fid, lay, fps, aud, limite_mb, params, s
     for i, c in enumerate(cartoes, 1):
         itens.append(("cartao%d" % i, (c["inicio"] + c["fim"]) / 2))
     itens += [("meio", fin["duracao"] / 2), ("final", max(0.0, fin["duracao"] - 0.15))]
+    for k, v_ in parse_pares(a.quadro, "--quadro").items():
+        itens.append((k.replace("_", "-"), parse_tempo(v_, "--quadro %s" % k)))
     quadros = extrair_quadros(final, itens, os.path.join(tmp, "conferencia"))
 
     # ---- resultado e pacote
@@ -651,8 +664,13 @@ def escrever_pacote(pasta, i, sondas):
     w("")
     w("## 4. Áudio, música e processamento")
     if i["musica"]:
-        w("- Música: **%s** · fonte/licença informada: %s · volume %s dB com abaixamento sob a voz." % (
-            i["musica"]["nome"], i["musica"]["fonte"], i["musica"]["volume_db"]))
+        m = i["musica"]
+        w("- Música: **%s**" % m["nome"])
+        w("  - Fonte: %s" % m["fonte"])
+        w("  - Link: %s" % m["link"])
+        w("  - Licença: %s" % m["licenca"])
+        w("  - Volume %s dB antes da normalização; fade-in %ss, fade-out %ss." % (m["volume_db"], m["fade_in"], m["fade_out"]))
+        w("  - Texto para a nota de envio: \"Música: %s (%s; licença: %s; %s).\"" % (m["nome"], m["fonte"], m["licenca"], m["link"]))
     elif i["musica_nome_sem_arquivo"]:
         w("- Música (informada por você, não mixada pela skill): %s" % i["musica_nome_sem_arquivo"])
     else:

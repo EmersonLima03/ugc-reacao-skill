@@ -294,7 +294,7 @@ class TestFormatoEAudio(Base):
         ex, t = self._args()
         self.assertEqual(self.entregar(self.vert, extra=ex + ["--musica-arquivo", self.musica], textos=t)[0], 2)
         code, _, err = self.entregar(self.vert, extra=ex + ["--musica-arquivo", self.musica, "--musica", "Faixa Teste",
-                                                            "--musica-fonte", "gerada pelo ffmpeg para teste, sem restrição"], textos=t)
+                                                            "--musica-fonte", "gerada pelo ffmpeg para teste", "--musica-licenca", "sem restrição (teste)", "--musica-fade-out", "1.5"], textos=t)
         self.assertEqual(code, 0, err)
         pacote = self.ler(self.pastas()[0], "pacote.md")
         self.assertIn("Faixa Teste", pacote)

@@ -26,22 +26,32 @@ FATOR_LARGURA = 0.56      # largura média de um caractere = fator * tamanho da 
 LEITURA_MIN_S = 1.5       # abaixo disso, avisa que fica difícil de ler
 
 
-def layout(formato):
+def layout(formato, estilo="caixa", tamanho=None):
+    """estilo 'caixa' = fundo preto semitransparente; 'contorno' = texto branco com contorno e sombra (sem caixa)."""
     if formato not in SAIDAS:
         raise ErroUsuario("Formato de saída desconhecido: %s" % formato)
-    return dict(SAIDAS[formato], formato=formato)
+    if estilo not in ("caixa", "contorno"):
+        raise ErroUsuario("Estilo de texto desconhecido: %s (use caixa ou contorno)." % estilo)
+    lay = dict(SAIDAS[formato], formato=formato, estilo=estilo)
+    if tamanho is not None:
+        if not 30 <= tamanho <= 120:
+            raise ErroUsuario("--tamanho-texto precisa estar entre 30 e 120.")
+        lay["tamanho"] = int(tamanho)
+    lay["borda"] = BORDA if estilo == "caixa" else 0
+    lay["margem"] = MARGEM_LATERAL if estilo == "caixa" else 48
+    return lay
 
 
 def _largura_linha(lay, tamanho):
-    return max(8, int((lay["w"] - 2 * MARGEM_LATERAL - 2 * BORDA) / (tamanho * FATOR_LARGURA)))
+    return max(8, int((lay["w"] - 2 * lay["margem"] - 2 * lay["borda"]) / (tamanho * FATOR_LARGURA)))
 
 
 def quebrar(texto, lay, tamanho):
     return textwrap.wrap(texto, _largura_linha(lay, tamanho), break_long_words=False, break_on_hyphens=False)
 
 
-def altura_caixa(n_linhas, tamanho):
-    return n_linhas * tamanho + (n_linhas - 1) * ESPACO_LINHA + 2 * BORDA
+def altura_caixa(n_linhas, tamanho, borda=BORDA):
+    return n_linhas * tamanho + (n_linhas - 1) * ESPACO_LINHA + 2 * borda
 
 
 def ajustar(texto, lay):
@@ -109,7 +119,7 @@ def validar(itens, duracao_final, lay):
         if not isinstance(y, (int, float)) or isinstance(y, bool):
             erros.append("%s: 'y' precisa ser número" % nome)
             continue
-        alt = altura_caixa(len(linhas), tam)
+        alt = altura_caixa(len(linhas), tam, lay["borda"])
         if y < lay["y_min"] or y + alt > lay["y_max"]:
             erros.append("%s: a caixa de texto ocuparia y %d–%d, fora da área segura (y %d–%d)"
                          % (nome, y, y + alt, lay["y_min"], lay["y_max"]))
@@ -138,11 +148,17 @@ def preparar_filtros(cartoes, lay, tmp, fonte=None):
         arq = "t%02d.txt" % i
         with open(os.path.join(tmp, arq), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(c["linhas"]))
+        if lay["estilo"] == "contorno":
+            estilo = ("borderw=%d:bordercolor=black@0.95:shadowcolor=black@0.6:shadowx=3:shadowy=3"
+                      % max(3, c["tamanho"] // 14))
+            y = c["y"]
+        else:
+            estilo = "box=1:boxcolor=black@0.55:boxborderw=%d" % BORDA
+            y = c["y"] + BORDA
         filtros.append(
-            "drawtext=fontfile=fonte.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:"
-            "box=1:boxcolor=black@0.55:boxborderw=%d:line_spacing=%d:"
+            "drawtext=fontfile=fonte.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:%s:line_spacing=%d:"
             "x=(w-text_w)/2:y=%d:enable='between(t,%.3f,%.3f)'"
-            % (arq, c["tamanho"], BORDA, ESPACO_LINHA, c["y"], c["inicio"], c["fim"]))
+            % (arq, c["tamanho"], estilo, ESPACO_LINHA, y, c["inicio"], c["fim"]))
     return ",".join(filtros)
 
 
