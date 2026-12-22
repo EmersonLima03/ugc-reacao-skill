@@ -108,44 +108,50 @@
       "cartoes": [
         {
           "id": "abertura",
-          "en": "There are 5 squat levels, and I'm {idade}. Let's see how far I get.",
-          "pt": "São 5 níveis de agachamento, e eu tenho {idade} anos. Vamos ver até onde eu chego.",
+          "en": "I'm {idade}, and I sit a lot. There are 5 squat levels, so let's see how far I get.",
+          "pt": "Eu tenho {idade} anos e fico muito sentado. São 5 níveis de agachamento, então vamos ver até onde eu chego.",
           "substituivel": true
         },
         {
           "id": "n1",
           "nivel_min": 1,
-          "en": "Level 1: Deep squat, hold 5 seconds",
-          "pt": "Nível 1: agachamento profundo, segure 5 segundos"
+          "en": "Squat with flat heels, feet shoulder-width apart, toes slightly out. Hold for 5 seconds.",
+          "pt": "Agache com os calcanhares no chão, pés na largura dos ombros, pontas levemente para fora. Segure 5 segundos.",
+          "rotulo": "LEVEL 1"
         },
         {
           "id": "n2",
           "nivel_min": 2,
-          "en": "Level 2: Horse stance, hold 5 seconds",
-          "pt": "Nível 2: postura de cavalo, segure 5 segundos"
+          "en": "Horse stance: feet wide, toes slightly out, knees out. Sit low for 5 seconds.",
+          "pt": "Postura de cavalo: pés afastados, pontas levemente para fora, joelhos para fora. Sente baixo por 5 segundos.",
+          "rotulo": "LEVEL 2"
         },
         {
           "id": "n3",
           "nivel_min": 3,
-          "en": "Level 3: Toe squat",
-          "pt": "Nível 3: agachamento na ponta dos pés"
+          "en": "Slowly squat on your tiptoes, then stand back up.",
+          "pt": "Agache devagar na ponta dos pés e depois levante.",
+          "rotulo": "LEVEL 3"
         },
         {
           "id": "n4",
           "nivel_min": 4,
-          "en": "Level 4: Side to side squat",
-          "pt": "Nível 4: agachamento lateral"
+          "en": "Feet wide. Sit deep to one side with a flat heel and the other leg straight. Then switch sides.",
+          "pt": "Pés afastados. Sente fundo para um lado com o calcanhar no chão e a outra perna esticada. Depois troque de lado.",
+          "rotulo": "LEVEL 4"
         },
         {
           "id": "n5",
           "nivel_min": 5,
-          "en": "Level 5: Sit on the floor, no hands",
-          "pt": "Nível 5: sentar no chão, sem mãos"
+          "en": "Sit on the floor and stand back up without using your hands.",
+          "pt": "Sente no chão e levante sem usar as mãos.",
+          "rotulo": "LEVEL 5"
         },
         {
           "id": "comentario",
-          "en": "Which level did you get to? Tell me in the comments.",
-          "pt": "Até qual nível você chegou? Me conta nos comentários."
+          "en": "What level did you get? Tell me in the comments.",
+          "pt": "Até qual nível você chegou? Me conta nos comentários.",
+          "opcional": true
         },
         {
           "id": "cta",

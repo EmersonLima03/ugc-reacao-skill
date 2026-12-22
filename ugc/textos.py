@@ -79,13 +79,13 @@ def ajustar(texto, lay):
 # Posições em fração da altura; tamanhos em px para 1080x1920.
 PAPEIS = {
     "abertura": {"zona": "corpo", "tam": 135, "tam_min": 100, "x": 120, "alinha": "esq", "cor": "0xFFF3C4",
-                 "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.52)},
+                 "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.75)},
     "final": {"zona": "corpo", "tam": 135, "tam_min": 100, "x": 120, "alinha": "esq", "cor": "0xFFF3C4",
-              "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.52)},
+              "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.75)},
     "rotulo": {"zona": "topo", "tam": 84, "tam_min": 76, "x": None, "alinha": "centro", "cor": "white",
-               "maiusc": True, "y": 0.06, "passo": 1.0, "larg": 900, "linhas": 1, "faixa": (0.04, 0.12)},
+               "maiusc": True, "y": 0.06, "passo": 1.0, "larg": 900, "linhas": 1, "faixa": (0.02, 0.12)},
     "instrucao": {"zona": "base", "tam": 70, "tam_min": 60, "x": None, "alinha": "centro", "cor": "white",
-                  "maiusc": False, "y": 0.76, "passo": 1.02, "larg": 900, "linhas": 3, "faixa": (0.72, 0.87)},
+                  "maiusc": False, "y": 0.76, "passo": 1.02, "larg": 900, "linhas": 3, "faixa": (0.60, 0.87)},
 }
 FONTES_CONDENSADAS = [
     "C:/Windows/Fonts/Anton-Regular.ttf", "C:/Windows/Fonts/BebasNeue-Regular.ttf", "C:/Windows/Fonts/Oswald-Bold.ttf",
@@ -168,7 +168,9 @@ def _validar_referencia(itens, duracao_final, lay):
         for tam in range(tam0, P["tam_min"] - 1, -2):
             linhas = _quebrar_largura(fonte, base, tam, P["larg"])
             alt = int(tam * P["passo"]) * (len(linhas) - 1) + tam
-            y0 = int(h * P["y"])
+            y0 = int(it["y"]) if isinstance(it.get("y"), (int, float)) and not isinstance(it.get("y"), bool) else int(h * P["y"])
+            if papel == "instrucao":     # bloco de várias linhas sobe para terminar dentro da faixa segura
+                y0 = min(y0, int(h * P["faixa"][1]) - alt)
             if len(linhas) <= P["linhas"] and all(_largura(fonte, l, tam) <= P["larg"] for l in linhas) \
                     and h * P["faixa"][0] <= y0 and y0 + alt <= h * P["faixa"][1]:
                 ok = (tam, linhas, y0, alt)

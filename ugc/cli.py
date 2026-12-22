@@ -77,6 +77,7 @@ def construir():
     t.add_argument("--brief")
     t.add_argument("--param", action="append")
     t.add_argument("--duracao", type=float, help="duração final do vídeo (s) para espalhar os tempos")
+    t.add_argument("--estilo-texto", default="caixa", choices=("caixa", "contorno", "referencia"), help="referencia: gera cartões com papel (abertura/rotulo/instrucao/final)")
     t.add_argument("--saida", help="arquivo de saída (padrão: imprime)")
 
     n = sub.add_parser("perfil-novo", help="cria um perfil de campanha a partir do modelo")
@@ -102,7 +103,7 @@ def main(argv=None):
         if args.cmd == "roteiro":
             print(roteiro.roteiro(args.perfil, args.brief, args.formato, _params_resolvidos(args), args.falando))
         elif args.cmd == "textos-modelo":
-            itens = roteiro.textos_modelo(args.perfil, args.brief, _params_resolvidos(args), args.duracao)
+            itens = roteiro.textos_modelo(args.perfil, args.brief, _params_resolvidos(args), args.duracao, args.estilo_texto)
             txt = json.dumps(itens, ensure_ascii=False, indent=2)
             if args.saida:
                 with open(args.saida, "w", encoding="utf-8") as fh:

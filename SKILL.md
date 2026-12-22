@@ -24,6 +24,24 @@ Não posta nada, não envia nada a plataforma nenhuma, não mexe em contas. Quem
 
 Nunca diga "perfeito" ou "pronto para postar" com item crítico sem conferir.
 
+## Lições de edição (valem para qualquer campanha)
+Aprendidas na edição real dos Briefs 1 e 2 (detalhes em `docs/licoes-de-edicao.md`).
+1. **Identifique cada clipe pelo movimento**, não pela ordem/nome do arquivo. Faça uma folha de contato (`ffmpeg ... fps=2,tile`) e confirme detalhes pequenos olhando de perto (calcanhar no chão? pés na largura dos ombros?).
+2. **Descarte clipe que não pertence ao brief** e **troque a tomada fraca** quando houver regravação melhor. Registre no resumo quais arquivos entraram e quais foram descartados.
+3. **Troca de texto sem sobreposição**: o fim de um cartão é exclusivo (um some exatamente quando o outro entra). Nunca duas frases ao mesmo tempo na mesma zona da tela. A validação recusa sobreposição por zona.
+4. **Rótulo do topo nunca cobre o rosto** (estilo `referencia`): a skill renderiza o vídeo sem texto e confere a 10 quadros/s se há cabeça/cabelo sob cada rótulo (`rotulo_livre_do_rosto`, crítico). Quando você está em pé o rosto sobe: esconda o rótulo nesse trecho (divida o cartão) em vez de cobrir. Texto grande sobre o corpo também começa abaixo do rosto (`y` no cartão).
+5. **Gesto de falha antes do CTA**: mostre a reação/gesto de falha ainda no momento da falha; no CTA, mãos neutras ou apontando para baixo (para o link). Nunca deixe um polegar para baixo coincidir com o CTA. Se o corte do gesto invadir o CTA, termine o corte antes do gesto acabar e abra o CTA em outro trecho neutro.
+6. **Número da legenda = último nível CONCLUÍDO**, não o tentado que falhou (`--param nivel=4 --param tentado=5`). Corte antes de apoiar a mão/chão se o brief pede falha honesta.
+7. **Música só com licença comercial registrada** (nome, fonte, link, licença no pacote). Sem licença clara não é "pronto".
+8. **Quadros de conferência e checklist honesto antes de chamar o pacote de utilizável**: abertura, cada nível/movimento, falha e CTA; status sempre "CONFERÊNCIA HUMANA PENDENTE".
+9. **Abertura com movimento**: pode usar até 2 s de aquecimento/preparação (ex.: elevação de joelhos) como fundo do texto de abertura, **sem** rótulo de nível e cortando para o primeiro nível antes de parecer um exercício do brief. Se confundir a leitura dos quadros de conferência, use o começo do primeiro nível (posicionando/descendo).
+10. **Texto de abertura não cobre o rosto**: comece abaixo da cabeça (`y` no cartão) e reduza um pouco o tamanho se precisar; o texto grande sai antes de o rosto descer para a zona dele.
+11. **Movimento definido pelos pés** (ponta dos pés, calcanhar no chão, largura dos pés): pés e calcanhares inteiros visíveis e a instrução não cobre a parte decisiva. Suba a instrução (`y`, `tamanho` no cartão) e segure o melhor quadro tempo suficiente para entender o movimento.
+12. **Nenhuma tela fora do brief**: só os cartões do perfil (o perfil marca `opcional` o que pode faltar). Tela extra pedida em versão anterior sai se o usuário pedir.
+13. PC com pouca memória livre: `UGC_FFMPEG_THREADS=1`; abra o mesmo arquivo duas vezes (`--raw` repetido) se um trecho for voltar no tempo dentro do mesmo clipe.
+14. **Teste de níveis/movimentos: execução completa**: cada etapa começa na posição inicial visível por 0,7–1 s (ex.: em pé), mostra a entrada, a posição final e o retorno quando o nível pede. Nunca corte direto para a posição final só para encurtar. Com limite de duração, encurte pausas, tempo ocioso, aquecimento e telas, **não** a execução (nem a descida nem a posição inicial; não acelere o movimento).
+15. **Um texto grande por vez**: ao entrar o primeiro nível, o texto de abertura sai; abertura + rótulo + instrução nunca juntos. O rótulo do nível entra com o usuário já em pé; se a cabeça encostar no rótulo (check `rotulo_livre_do_rosto`), atrase o rótulo até a cabeça sair e deixe a instrução entrar no começo do nível.
+
 ## Regras fixas (honestidade)
 1. Rosto, corpo, voz e resultado reais do criador. Sem criador por IA, troca de rosto, resultado simulado ou antes/depois falso.
 2. IA só para transcrição, limpeza de áudio ou sugestão de corte; declare (`--ia "..."`) e confira o resultado.

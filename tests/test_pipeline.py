@@ -18,7 +18,7 @@ from unittest import mock
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
-from ugc import cli, roteiro  # noqa: E402
+from ugc import cli, roteiro, textos  # noqa: E402
 from ugc import perfil as P  # noqa: E402
 
 CTA = "Watch the free Movesmethod training through the link in my bio."
@@ -95,6 +95,14 @@ class Base(unittest.TestCase):
         json.dump(itens, open(p, "w", encoding="utf-8"), ensure_ascii=False)
         return p
 
+    def cinza(self, dur):
+        """Clipe liso cinza claro (sem 'rosto'): o teste de rótulo olha pixels escuros sob o texto."""
+        p = os.path.join(self.d, "cinza%s.mp4" % dur)
+        if not os.path.exists(p):
+            ff("-f", "lavfi", "-i", "color=c=0xd8d8d8:s=360x640:r=30:d=%s" % dur,
+               "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", p)
+        return p
+
     def pastas(self):
         return sorted(os.listdir(self.out))
 
@@ -146,21 +154,88 @@ class TestBrief2(Base):
                 {"inicio": 14, "fim": 20, "papel": "final", "texto": CTA},
             ]
         extra = ["--param", "nivel=2", "--param", "tentado=3", "--estilo-texto", "referencia"]
-        code, out, err = self.entregar(self.vert, extra=extra, textos=self.escrever(cartoes()))
+        code, out, err = self.entregar(self.cinza(20), extra=extra, textos=self.escrever(cartoes()))
         self.assertEqual(code, 0, err + out)
         pasta = self.pastas()[0]
         tj = json.load(open(os.path.join(self.out, pasta, "textos.json"), encoding="utf-8"))
         self.assertEqual({c["papel"] for c in tj}, {"abertura", "rotulo", "instrucao", "final"})
         # rótulo errado é recusado e nada é exportado
-        code, out, err = self.entregar(self.vert, extra=extra, textos=self.escrever(cartoes("WAY 9")),
+        code, out, err = self.entregar(self.cinza(20), extra=extra, textos=self.escrever(cartoes("WAY 9")),
                                        saida=tempfile.mkdtemp(dir=self.d))
         self.assertEqual(code, 2)
         self.assertIn("rótulos", err)
         # texto sem papel é recusado no estilo referência
         sem = cartoes()
         del sem[0]["papel"]
-        self.assertEqual(self.entregar(self.vert, extra=extra, textos=self.escrever(sem),
+        self.assertEqual(self.entregar(self.cinza(20), extra=extra, textos=self.escrever(sem),
                                        saida=tempfile.mkdtemp(dir=self.d))[0], 2)
+
+    def _cartoes_ref(self, rot=True):
+        return [
+            {"inicio": 0, "fim": 3, "papel": "abertura", "texto": "If you can't do this now, how will you do it at 70?"},
+            {"inicio": 3, "fim": 5, "papel": "abertura", "texto": MOTIVO},
+            {"inicio": 5, "fim": 8, "papel": "rotulo", "texto": "WAY 1"},
+            {"inicio": 5, "fim": 8, "papel": "instrucao", "texto": "Get up using both knees."},
+            {"inicio": 8, "fim": 11, "papel": "rotulo", "texto": "WAY 2"},
+            {"inicio": 8, "fim": 11, "papel": "instrucao", "texto": "Get up using one knee."},
+            {"inicio": 11, "fim": 14, "papel": "rotulo", "texto": "WAY 3"},
+            {"inicio": 11, "fim": 14, "papel": "instrucao", "texto": "No hands, no knees."},
+            {"inicio": 14, "fim": 20, "papel": "final", "texto": CTA},
+        ]
+
+    def test_troca_de_texto_sem_sobreposicao(self):
+        # o fim de um cartão é exclusivo: no instante da troca só um dos dois aparece
+        lay = textos.layout("9:16", "referencia")
+        cart, _ = textos.validar(self._cartoes_ref(), 20, lay)
+        tmp = tempfile.mkdtemp(dir=self.d)
+        filtro = textos.preparar_filtros(cart, lay, tmp)
+        self.assertNotIn("between(t", filtro)
+        self.assertIn("gte(t,3.000)*lt(t,5.000)", filtro)       # motivo
+        self.assertIn("gte(t,0.000)*lt(t,3.000)", filtro)       # abertura: termina onde o motivo começa
+
+    def test_rotulo_nao_cobre_rosto(self):
+        # clipe cinza claro com uma "cabeça" escura sob o rótulo entre 5 s e 8 s
+        com = os.path.join(self.d, "cabeca.mp4")
+        ff("-f", "lavfi", "-i", "color=c=0xd8d8d8:s=360x640:r=30:d=20", "-vf",
+           "drawbox=x=130:y=35:w=100:h=90:color=black:t=fill:enable='between(t,5,8)'",
+           "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", com)
+        sem = os.path.join(self.d, "sem_cabeca.mp4")
+        ff("-f", "lavfi", "-i", "color=c=0xd8d8d8:s=360x640:r=30:d=20",
+           "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", sem)
+        extra = ["--param", "nivel=2", "--param", "tentado=3", "--estilo-texto", "referencia", "--sem-audio"]
+        t = self.escrever(self._cartoes_ref())
+        code, out, err = self.entregar(com, extra=extra, textos=t)
+        self.assertEqual(code, 2, out)
+        self.assertIn("rotulo_livre_do_rosto", err + out)
+        self.assertEqual(self.pastas(), [])                   # nada exportado
+        code, out, err = self.entregar(sem, extra=extra, textos=t, saida=tempfile.mkdtemp(dir=self.d))
+        self.assertEqual(code, 0, err + out)
+        self.assertIn("rotulo_livre_do_rosto", out)
+
+    def test_cartao_opcional_do_perfil(self):
+        def lista(com_comentario):
+            c = [{"inicio": 0, "fim": 4, "papel": "abertura",
+                  "texto": "I'm 23, and I sit a lot. There are 5 squat levels, so let's see how far I get."},
+                 {"inicio": 4, "fim": 12, "papel": "rotulo", "texto": "LEVEL 1"},
+                 {"inicio": 4, "fim": 12, "papel": "instrucao",
+                  "texto": "Squat with flat heels, feet shoulder-width apart, toes slightly out. Hold for 5 seconds."},
+                 {"inicio": 12, "fim": 20, "papel": "rotulo", "texto": "LEVEL 2"},
+                 {"inicio": 12, "fim": 20, "papel": "instrucao",
+                  "texto": "Horse stance: feet wide, toes slightly out, knees out. Sit low for 5 seconds."},
+                 {"inicio": 20, "fim": 28, "papel": "rotulo", "texto": "LEVEL 3"},
+                 {"inicio": 20, "fim": 28, "papel": "instrucao", "texto": "Slowly squat on your tiptoes, then stand back up."}]
+            fim = 28
+            if com_comentario:
+                c.append({"inicio": 28, "fim": 31, "papel": "final", "texto": "What level did you get? Tell me in the comments."})
+                fim = 31
+            c.append({"inicio": fim, "fim": 36, "papel": "final", "texto": CTA})
+            return c
+        extra = ["--param", "nivel=2", "--param", "tentado=3", "--param", "idade=23",
+                 "--estilo-texto", "referencia", "--sem-audio"]
+        for com in (True, False):
+            code, out, err = self.entregar(self.cinza(36), brief="1", extra=extra, textos=self.escrever(lista(com)),
+                                           saida=tempfile.mkdtemp(dir=self.d))
+            self.assertEqual(code, 0, (com, err, out))
 
     def test_tentado_diferente_de_concluido(self):
         # concluí 2, tentei e falhei o 3: legenda diz 2, cartões vão até o 3
@@ -472,21 +547,24 @@ class TestBriefsIncompletos(Base):
         self.assertIn("desconhecida", err)
 
     def test_brief1_nivel_idade_e_cartoes(self):
+        ref = ["--estilo-texto", "referencia", "--sem-audio"]
+        tm = lambda **p: self.escrever(roteiro.textos_modelo("movesmethod", "1", p, 36, "referencia"))
+        clip = self.cinza(36)
         # sem idade: abertura precisa de idade ou de texto próprio confirmado
-        code, _, err = self.entregar(self.longo, brief="1", extra=["--param", "nivel=2"], textos=self.textos_moves("1", 36, nivel=2, idade=40))
+        code, _, err = self.entregar(clip, brief="1", extra=["--param", "nivel=2"] + ref, textos=tm(nivel=2, idade=40))
         self.assertEqual(code, 2)
         self.assertIn("idade", err)
-        code, out, err = self.entregar(self.longo, brief="1", extra=["--param", "nivel=2", "--param", "idade=40"],
-                                       textos=self.textos_moves("1", 36, nivel=2, idade=40))
-        self.assertEqual(code, 0, err)
+        code, out, err = self.entregar(clip, brief="1", extra=["--param", "nivel=2", "--param", "idade=40"] + ref,
+                                       textos=tm(nivel=2, idade=40))
+        self.assertEqual(code, 0, err + out)
         textos = json.load(open(os.path.join(self.out, self.pastas()[0], "textos.json"), encoding="utf-8"))
         seq = [c["texto"] for c in textos]
-        self.assertIn("Which level did you get to? Tell me in the comments.", seq)
+        self.assertIn("What level did you get? Tell me in the comments.", seq)
         self.assertEqual(seq[-1], CTA)
-        self.assertNotIn("Level 3: Toe squat", seq)
+        self.assertNotIn("LEVEL 3", seq)                      # não passa do nível tentado
         for n in ("0", "6"):
-            self.assertEqual(self.entregar(self.longo, brief="1", extra=["--param", "nivel=" + n, "--param", "idade=40"],
-                                           textos=self.textos_moves("1", 36, nivel=2, idade=40), saida=tempfile.mkdtemp(dir=self.d))[0], 2)
+            self.assertEqual(self.entregar(clip, brief="1", extra=["--param", "nivel=" + n, "--param", "idade=40"] + ref,
+                                           textos=tm(nivel=2, idade=40), saida=tempfile.mkdtemp(dir=self.d))[0], 2)
 
 
 class TestPerfilGenerico(Base):

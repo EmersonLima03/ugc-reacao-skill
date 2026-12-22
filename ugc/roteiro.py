@@ -86,7 +86,7 @@ def roteiro(ref, chave, formato, params, falando):
     return "\n".join(saida) + "\n"
 
 
-def textos_modelo(ref, chave, params, duracao):
+def textos_modelo(ref, chave, params, duracao, estilo="caixa"):
     p = P.carregar(ref)
     chave, brief = P.escolher_brief(p, chave)
     esperados, erro = _cartoes(p, brief, params)
@@ -102,7 +102,17 @@ def textos_modelo(ref, chave, params, duracao):
     t, itens = 0.0, []
     for k, e in enumerate(esperados):
         d = fixo if k in (0, n - 1) else meio
-        itens.append({"inicio": round(t, 2), "fim": round(t + d, 2), "texto": e["en"]})
+        ini, fim = round(t, 2), round(t + d, 2)
+        if estilo == "referencia":
+            # papéis do estilo referência: cartão com rótulo vira rótulo (topo) + instrução (embaixo)
+            if e.get("rotulo"):
+                itens.append({"inicio": ini, "fim": fim, "papel": "rotulo", "texto": e["rotulo"]})
+                itens.append({"inicio": ini, "fim": fim, "papel": "instrucao", "texto": e["en"]})
+            else:
+                papel = "final" if (e.get("cta") or e.get("id") == "comentario") else "abertura"
+                itens.append({"inicio": ini, "fim": fim, "papel": papel, "texto": e["en"]})
+        else:
+            itens.append({"inicio": ini, "fim": fim, "texto": e["en"]})
         t += d
     return itens
 

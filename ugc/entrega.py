@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import math
 import os
+import subprocess
 import re
 import shutil
 import sys
@@ -265,6 +266,51 @@ def extrair_quadros(video, itens, pasta):
     return feitos
 
 
+def rotulo_sobre_rosto(a, segs, sondas, lay, fps, cartoes, tmp):
+    """Confere, quadro a quadro, se o rótulo do topo (papel 'rotulo') cobre cabeça/cabelo escuro.
+    Renderiza o vídeo SEM texto em miniatura (10 quadros/s) e olha a região onde cada rótulo é desenhado.
+    Devolve lista de (inicio, fim) em que há algo escuro (cabelo/cabeça) sob o rótulo. Heurística:
+    serve para pegar rosto sob o texto; confira também olhando os quadros."""
+    rot = [c for c in cartoes if c.get("papel") == "rotulo"]
+    if not rot:
+        return []
+    gv, _, _ = grafo_video(segs, sondas, lay, a.enquadramento, a.reenquadrar_x, fps, "", None, 0.0)
+    gv = gv.replace("[vout]", "[vfull]") + ";[vfull]fps=10,scale=216:384,format=gray[vs]"
+    entradas = []
+    for r in a.raw:
+        entradas += ["-i", os.path.abspath(r)]
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error"] + entradas + [
+        "-filter_complex", gv, "-map", "[vs]", "-f", "rawvideo", "-pix_fmt", "gray", "-"]
+    if os.environ.get("UGC_FFMPEG_THREADS"):
+        cmd[6:6] = ["-threads", os.environ["UGC_FFMPEG_THREADS"], "-filter_threads", "1", "-filter_complex_threads", "1"]
+    r = subprocess.run(cmd, capture_output=True)
+    if r.returncode != 0:
+        raise ErroUsuario("O ffmpeg falhou na checagem do rótulo:\n%s" % r.stderr.decode("utf-8", "replace")[-800:])
+    w, h = 216, 384
+    esc = lay["w"] / float(w)
+    n = len(r.stdout) // (w * h)
+    quadros = [r.stdout[i * w * h:(i + 1) * w * h] for i in range(n)]
+    ruins = []
+    for i, q in enumerate(quadros):
+        t = i / 10.0
+        for c in rot:
+            if c["inicio"] <= t < c["fim"]:
+                x0, x1 = int(lay["w"] * 0.34 / esc), int(lay["w"] * 0.66 / esc)
+                y0, y1 = int(c["y"] / esc), int((c["y"] + c["tamanho"]) / esc)
+                reg = [q[y * w + x0:y * w + x1] for y in range(y0, y1)]
+                tot = sum(len(l) for l in reg)
+                escuros = sum(1 for l in reg for px in l if px < 70)
+                if tot and escuros / tot > 0.06:
+                    ruins.append(t)
+    grupos = []
+    for t in ruins:
+        if grupos and t - grupos[-1][1] <= 0.15:
+            grupos[-1][1] = t
+        else:
+            grupos.append([t, t])
+    return [(g[0], g[1] + 0.1) for g in grupos]
+
+
 # ----------------------------------------------------------------------------- principal
 
 def _ler_srt(caminho, dur_final):
@@ -390,11 +436,15 @@ def entregar(a):
         erros = []
         if lay["estilo"] == "referencia" and esperados and completo:
             alvo_r = [e["rotulo"] for e in esperados if e.get("rotulo")]
-            if [r.upper() for r in rotulos] != [r.upper() for r in alvo_r]:
+            colapsado = [r.upper() for i, r in enumerate(rotulos) if i == 0 or r.upper() != rotulos[i - 1].upper()]
+            if colapsado != [r.upper() for r in alvo_r]:
                 erros.append("rótulos do topo (papel 'rotulo') precisam ser, em ordem: %s (veio: %s)"
                              % (" > ".join(alvo_r) or "nenhum", " > ".join(rotulos) or "nenhum"))
         if esperados and completo:
             alvo = [" ".join(e["en"].split()) for e in esperados]
+            sem_opc = [" ".join(e["en"].split()) for e in esperados if not e.get("opcional")]
+            if seq == sem_opc:
+                alvo = sem_opc          # cartões opcionais podem faltar
             if seq != alvo:
                 falt = [t for t in alvo if t not in seq]
                 extra = [t for t in seq if t not in alvo]
@@ -560,6 +610,11 @@ def _construir(a, p, chave, brief, fmt, fid, lay, fps, aud, limite_mb, params, s
     v("metadados_sensiveis_removidos", not sensivel, "nenhum" if not sensivel else ", ".join(sensivel))
     v("conteudo_preenche_quadro", preenche or bool(p.get("permite_barras")),
       "sim" if preenche else "barras pretas")
+    if lay["estilo"] == "referencia" and any(c.get("papel") == "rotulo" for c in cartoes):
+        ruins = rotulo_sobre_rosto(a, segs, sondas, lay, fps, cartoes, tmp)
+        v("rotulo_livre_do_rosto", not ruins,
+          "nenhum quadro com cabeça/cabelo sob o rótulo (checado a 10 quadros/s)" if not ruins else
+          "rótulo sobre a cabeça em: " + ", ".join("%.1f–%.1f s" % g for g in ruins) + ". Esconda o rótulo nesses trechos (corte o cartão) ou ajuste o corte.")
     criticos = ["%s: %s" % (x["item"], x["valor"]) for x in verif if x["critico"] and x["ok"] is False]
     avisos += notas_audio
     if leg is not None:
