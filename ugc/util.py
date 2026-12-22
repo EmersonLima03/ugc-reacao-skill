@@ -30,7 +30,11 @@ def run(cmd, cwd=None):
 
 def ffmpeg(args, cwd=None):
     """Roda ffmpeg; em erro levanta ErroUsuario com o final do log."""
-    r = run(["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error"] + args, cwd=cwd)
+    extra = []
+    if os.environ.get("UGC_FFMPEG_THREADS"):  # PC com pouca memória livre: menos threads = menos memória
+        n = os.environ["UGC_FFMPEG_THREADS"]
+        extra = ["-threads", n, "-filter_threads", "1", "-filter_complex_threads", "1"]
+    r = run(["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error"] + extra + args, cwd=cwd)
     if r.returncode != 0:
         raise ErroUsuario("O ffmpeg falhou:\n%s" % r.stderr[-1200:].strip())
     return r

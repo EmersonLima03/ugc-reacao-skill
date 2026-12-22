@@ -79,11 +79,11 @@ def ajustar(texto, lay):
 # Posições em fração da altura; tamanhos em px para 1080x1920.
 PAPEIS = {
     "abertura": {"zona": "corpo", "tam": 135, "tam_min": 100, "x": 120, "alinha": "esq", "cor": "0xFFF3C4",
-                 "maiusc": True, "y": 0.17, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.15, 0.52)},
+                 "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.52)},
     "final": {"zona": "corpo", "tam": 135, "tam_min": 100, "x": 120, "alinha": "esq", "cor": "0xFFF3C4",
-              "maiusc": True, "y": 0.17, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.15, 0.52)},
-    "rotulo": {"zona": "topo", "tam": 100, "tam_min": 90, "x": None, "alinha": "centro", "cor": "white",
-               "maiusc": True, "y": 0.13, "passo": 1.0, "larg": 900, "linhas": 1, "faixa": (0.10, 0.19)},
+              "maiusc": True, "y": 0.12, "passo": 0.98, "larg": 840, "linhas": 6, "faixa": (0.10, 0.52)},
+    "rotulo": {"zona": "topo", "tam": 84, "tam_min": 76, "x": None, "alinha": "centro", "cor": "white",
+               "maiusc": True, "y": 0.06, "passo": 1.0, "larg": 900, "linhas": 1, "faixa": (0.04, 0.12)},
     "instrucao": {"zona": "base", "tam": 70, "tam_min": 60, "x": None, "alinha": "centro", "cor": "white",
                   "maiusc": False, "y": 0.76, "passo": 1.02, "larg": 900, "linhas": 3, "faixa": (0.72, 0.87)},
 }
@@ -210,7 +210,7 @@ def _filtros_referencia(cartoes, lay, tmp):
             x = str(P["x"]) if P["alinha"] == "esq" else "(w-text_w)/2"
             filtros.append(
                 "drawtext=fontfile=fonte.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=%s:"
-                "shadowcolor=black@0.55:shadowx=2:shadowy=3:x=%s:y=%d:enable='between(t,%.3f,%.3f)'"
+                "shadowcolor=black@0.55:shadowx=2:shadowy=3:x=%s:y=%d:enable='gte(t,%.3f)*lt(t,%.3f)'"
                 % (arq, c["tamanho"], P["cor"], x, c["y"] + j * passo, c["inicio"], c["fim"]))
     return ",".join(filtros)
 
